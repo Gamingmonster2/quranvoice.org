@@ -139,13 +139,13 @@
   },
   {
     "from": "/?page_id=5171",
-    "to": "/home/",
+    "to": "/",
     "status": 301,
     "type": "query"
   },
   {
-    "from": "/",
-    "to": "/home/",
+    "from": "/home/",
+    "to": "/",
     "status": 301,
     "type": "path"
   },

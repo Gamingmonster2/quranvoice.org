@@ -110,8 +110,11 @@ for (const it of items) {
 
   const oldPath = normalizePath(urlPath(link));
   const clean = cleanSlug(slugRaw || title || id);
+  // WordPress exposes the static front page at "/" even though its slug is "home".
+  // Keep that original root URL instead of inventing a "/home/" destination.
+  const isFrontPage = postType === 'page' && oldPath === '/';
   // Preserve flat root-level URLs to minimize redirects; handle collisions later.
-  const newPath = `/${clean}/`;
+  const newPath = isFrontPage ? '/' : `/${clean}/`;
   const entry = {
     id, postType, status, title,
     slug: clean,

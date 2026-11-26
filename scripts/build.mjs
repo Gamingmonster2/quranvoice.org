@@ -58,7 +58,6 @@ for (const p of pages) generateContentPage(p, 'page');
 for (const p of posts) generateContentPage(p, 'post');
 generateBlogIndex();
 generateCategoryPages();
-generateHome();
 generate404();
 generateRobots();
 generateSitemap();
@@ -149,20 +148,6 @@ function catSlug(c){
   return raw.replace(/[^\p{L}\p{N}\-]+/gu,'-').replace(/-+/g,'-').replace(/^-|-$/g,'') || 'category';
 }
 function decodeURIComponentSafe(s){ try { return decodeURIComponent(String(s).replace(/\+/g,'%2B')); } catch { return String(s); } }
-
-function generateHome() {
-  const latest = posts.slice(0, 12).map(card).join('\n');
-  const content = `
-    <section class="hero">
-      <h1>${esc(siteName)}</h1>
-      <p>مكتبة قرآنية صوتية ومقالات إسلامية - تلاوات، مصاحف، أذكار، ومحتوى نافع.</p>
-    </section>
-    <div class="section-title"><h2>أحدث المواد</h2><a href="/blog/">عرض الكل</a></div>
-    <section class="grid">${latest}</section>`;
-  const html = render({ title: `${siteName} - مكتبة قرآنية صوتية`, description: 'مكتبة قرآنية صوتية ومقالات إسلامية - تلاوات، مصاحف، أذكار ومحتوى نافع.', canonical: siteUrl + '/', ogType: 'website', content, jsonLd: {'@context':'https://schema.org','@type':'WebSite',name:siteName,url:siteUrl} });
-  writePage('/', html);
-  allPages.push({ loc: siteUrl + '/', lastmod: posts[0]?.modified?.slice(0,10) || '' });
-}
 
 function generate404() {
   const content = `<section class="article"><h1>الصفحة غير موجودة</h1><p>عذراً، الصفحة المطلوبة غير موجودة. يمكنك العودة إلى <a href="/">الرئيسية</a> أو تصفح <a href="/blog/">المدونة</a>.</p></section>`;
