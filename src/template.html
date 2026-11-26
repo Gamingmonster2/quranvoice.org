@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <meta property="og:type" content="{{OG_TYPE}}">
+  <meta property="og:site_name" content="{{SITE_NAME}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  {{OG_IMAGE}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITLE}}">
+  <meta name="twitter:description" content="{{DESCRIPTION}}">
+  {{TW_IMAGE}}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  {{EXTRA_HEAD}}
+  <script type="application/ld+json">{{JSON_LD}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">{{SITE_NAME}}</a>
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="/">الرئيسية</a>
+        <a href="/blog/">المدونة</a>
+        <a href="/%d9%85%d9%86-%d9%86%d8%ad%d9%86/">من نحن</a>
+        <a href="/%d8%b3%d9%8a%d8%a7%d8%b3%d8%a9-%d8%a7%d9%84%d8%ae%d8%b5%d9%88%d8%b5%d9%8a%d8%a9/">الخصوصية</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container main">{{CONTENT}}</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© {{YEAR}} {{SITE_NAME}}. جميع الحقوق محفوظة.</p>
+      <p class="muted">محتوى قرآني وإسلامي - تم نقله إلى بنية ثابتة سريعة.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "quranvoice-migration",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "extract": "node scripts/extract-wxr.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gamingmonster2/quranvoice.org.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Gamingmonster2/quranvoice.org/issues"
+  },
+  "homepage": "https://github.com/Gamingmonster2/quranvoice.org#readme",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  }
+}

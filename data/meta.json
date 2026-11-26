@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-11-26T21:39:58.581Z",
+  "source": "quranvoice.WordPress.2026-11-26.xml",
+  "site": {
+    "title": "Quran Voice",
+    "link": "https://quranvoice.org",
+    "description": "موقع مجاني يقدم لك مكتبة ضخمة من تلاوات القرآن الكريم بصوت أشهر القراء من جميع أنحاء العالم.",
+    "base_site_url": "https://quranvoice.org",
+    "base_blog_url": "https://quranvoice.org"
+  },
+  "counts": {
+    "totalItems": 1523,
+    "posts": 1125,
+    "postsPublished": 1083,
+    "pages": 27,
+    "pagesPublished": 23,
+    "attachments": 349,
+    "redirects": 2141
+  }
+}
