@@ -64,6 +64,11 @@ function normalizePath(p) {
   if (!s.includes('.') && !s.endsWith('/')) s += '/';
   return s;
 }
+// Cloudflare decodes percent-encoded paths before matching _redirects. A rule
+// from an encoded path to the same decoded path creates an endless 301 loop.
+function samePath(a, b) {
+  return decodeURIComponentSafe(a).toLowerCase() === decodeURIComponentSafe(b).toLowerCase();
+}
 
 const categories = [];
 const tags = [];
@@ -135,10 +140,10 @@ for (const it of items) {
   if (status === 'publish') {
     if (postType === 'post') redirects.push({ from: `/?p=${id}`, to: newPath, status: 301, type: 'query' });
     if (postType === 'page') redirects.push({ from: `/?page_id=${id}`, to: newPath, status: 301, type: 'query' });
-    if (oldPath !== newPath) redirects.push({ from: oldPath, to: newPath, status: 301, type: 'path' });
+    if (oldPath !== newPath && !samePath(oldPath, newPath)) redirects.push({ from: oldPath, to: newPath, status: 301, type: 'path' });
     // also redirect encoded old slug form as-is
     const rawPath = normalizePath('/' + slugRaw.replace(/^\/+|\/+$/g,'') + '/');
-    if (rawPath !== oldPath && rawPath !== newPath) redirects.push({ from: rawPath, to: newPath, status: 301, type: 'path' });
+    if (rawPath !== oldPath && rawPath !== newPath && !samePath(rawPath, newPath)) redirects.push({ from: rawPath, to: newPath, status: 301, type: 'path' });
   }
 
   if (postType === 'post') posts.push(entry);

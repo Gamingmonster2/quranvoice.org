@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T23:48:35.082Z",
+  "generatedAt": "2026-11-26T23:51:37.344Z",
   "source": "quranvoice.WordPress.2026-11-26.xml",
   "site": {
     "title": "Quran Voice",
@@ -15,6 +15,6 @@
     "pages": 27,
     "pagesPublished": 23,
     "attachments": 349,
-    "redirects": 2141
+    "redirects": 1158
   }
 }
