@@ -39,6 +39,16 @@ const pathRedirects = redirects.filter(r => r.type === 'path' && r.from !== r.to
 const redirectsLines = ['# Generated path redirects', ...pathRedirects.map(r => `${r.from} ${r.to} ${r.status}`)];
 fs.writeFileSync(path.join(dist, '_redirects'), redirectsLines.join('\n') + '\n', 'utf8');
 
+// Invoke Pages Functions only on the site root. Cloudflare generates the same rule
+// from functions/index.js, but writing it explicitly protects the shared Workers
+// quota (100,000 requests/day on Free) if another function is added later.
+// Articles, images, CSS, audio and every other static asset stay free/unlimited.
+fs.writeFileSync(path.join(dist, '_routes.json'), JSON.stringify({
+  version: 1,
+  include: ['/'],
+  exclude: []
+}, null, 2) + '\n', 'utf8');
+
 // robots & sitemap helpers
 const siteUrl = (meta.site.base_site_url || 'https://quranvoice.org').replace(/\/$/, '');
 const siteName = meta.site.title || 'Quran Voice';
