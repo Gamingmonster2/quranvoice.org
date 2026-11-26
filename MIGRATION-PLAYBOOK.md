@@ -12,7 +12,7 @@
 | الصور | `scripts/download-images.mjs` | تنزيل مرفقات `wp-content/uploads` مرة واحدة إلى `public/` |
 | التوليد | `scripts/build.mjs` | قالب HTML واحد + JSON ⇒ HTML ثابت لكل رابط + sitemap + redirects |
 | القالب | `src/template.html` + `assets/css/style.css` | واجهة ثابتة خفيفة RTL |
-| حماية الروابط | `functions/[[path]].js` + `functions/_lib/redirect-map.js` + `dist/_redirects` | تحويل `?p=` و`?page_id=` والمسارات القديمة |
+| حماية الروابط | `functions/index.js` + `functions/_lib/redirect-map.js` + `dist/_redirects` | تحويل `?p=` و`?page_id=` على الجذر فقط، والمسارات القديمة عبر `_redirects` |
 | النشر | Wrangler / Cloudflare Pages | نشر `dist/` على `*.pages.dev` قبل لمس DNS |
 
 ## 2. لقطة المصدر الحالية
@@ -40,6 +40,7 @@
 | استخدام `--compat-date` | الصحيح `--compatibility-date` | تحقق من أعلام Wrangler المثبتة |
 | وضع خريطة الروابط داخل `functions/` | انقلها إلى `functions/_lib/` | المجلدات التي تبدأ بـ `_` لا تُعامل كمسارات |
 | `_redirects` لا يطابق `?p=` | استخدم Pages Function للاستعلامات | افصل redirects الثابتة عن query strings |
+| دالة `[[path]].js` شاملة تستهلك حصة Workers | قلّصها إلى `functions/index.js` للجذر فقط | طلبات Pages Functions تُحسب ضمن 100,000/يوم على مستوى الحساب كله، بينما الملفات الثابتة لا تُحسب |
 | المحتوى يُحقن بـ JavaScript فقط | أدرج النص الكامل في HTML الناتج | SEO يحتاج المحتوى في HTML نفسه |
 | slugs بإيموجي/ترميز مختلط | طبّع slug وأضف 301 من كل الصيغ القديمة | لا تترك slugs غير مستقرة |
 | تصنيفات/معرّفات غير متطابقة بعد الدمج | تحقق من مرجعية كل ID قبل الدمج | لا تدمج بيانات بدون فحص مرجعي |
@@ -56,7 +57,7 @@
 
 ### المرحلة 3 — حماية الروابط أولاً
 - `_redirects` للمسارات الثابتة.
-- Function لاستعلامات `?p=` و`?page_id=`.
+- Function على الجذر فقط لاستعلامات `?p=` و`?page_id=` لتجنّب استهلاك الحصة اليومية.
 - اختبر بـ curl: `/`, `/?p=ID`, `/old-slug/`, صفحة 404.
 
 ### المرحلة 4 — تنظيف البيانات

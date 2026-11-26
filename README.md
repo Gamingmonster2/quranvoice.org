@@ -9,7 +9,7 @@
 - `scripts/build.mjs` — توليد HTML ثابت، sitemap، redirects، وخريطة تحويلات Function.
 - `src/template.html` — قالب الصفحة.
 - `assets/` — CSS/JS.
-- `functions/[[path]].js` — تحويل روابط `?p=` و`?page_id=` القديمة.
+- `functions/index.js` — تحويل روابط `?p=` و`?page_id=` القديمة على الجذر فقط، حتى لا تستهلك بقية الصفحات والصور حصة Workers اليومية.
 - `data/` — البيانات المستخرجة.
 - `dist/` — ناتج البناء الجاهز للنشر.
 
