@@ -21,5 +21,8 @@
   "homepage": "https://github.com/Gamingmonster2/quranvoice.org#readme",
   "dependencies": {
     "fast-xml-parser": "^5.12.1"
+  },
+  "devDependencies": {
+    "undici": "^8.13.1"
   }
 }

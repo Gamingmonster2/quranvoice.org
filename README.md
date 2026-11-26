@@ -7,6 +7,7 @@
 - `scripts/extract-wxr.mjs` — استخراج WXR/XML إلى JSON.
 - `scripts/download-images.mjs` — تنزيل مرفقات wp-content/uploads.
 - `scripts/build.mjs` — توليد HTML ثابت، sitemap، redirects، وخريطة تحويلات Function.
+- `scripts/deploy-network-shim.cjs` — إلغاء مهلة Headers الخاصة بـ Node أثناء رفع Cloudflare Pages عند الحاجة.
 - `src/template.html` — قالب الصفحة.
 - `assets/` — CSS/JS.
 - `functions/index.js` — تحويل روابط `?p=` و`?page_id=` القديمة على الجذر فقط، حتى لا تستهلك بقية الصفحات والصور حصة Workers اليومية.
@@ -27,6 +28,13 @@ node scripts/build.mjs
 
 ```bash
 npx wrangler pages deploy dist --project-name quranvoice-org
+```
+
+إذا فشل الرفع بـ `UND_ERR_HEADERS_TIMEOUT` (دفعات base64 كبيرة على اتصال بطيء)، حمّل `scripts/deploy-network-shim.cjs` قبل Wrangler لإلغاء مهلة 300 ثانية في Node:
+
+```powershell
+$env:NODE_OPTIONS = '--require C:\quranvoice\repo\scripts\deploy-network-shim.cjs'
+npx wrangler pages deploy dist --project-name quranvoice-org --branch main
 ```
 
 > لا تغيّر DNS أو النطاق الحقيقي قبل مراجعة النسخة التجريبية والموافقة الصريحة.
