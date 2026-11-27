@@ -7,6 +7,8 @@
 - `scripts/extract-wxr.mjs` — استخراج WXR/XML إلى JSON.
 - `scripts/download-images.mjs` — تنزيل مرفقات wp-content/uploads.
 - `scripts/build.mjs` — توليد HTML ثابت، sitemap، redirects، وخريطة تحويلات Function.
+- `scripts/enhance-articles.mjs` — تحسين أقدم 50 مقالة: عناوين وأوصاف، تضمينات يوتيوب/قرآن تي في متجاوبة، وشريط معلومات المقالة.
+- `data/enhancements.json` — طبقة التحسين التي يقرأها `build.mjs` قبل توليد الصفحات.
 - `scripts/deploy-network-shim.cjs` — إلغاء مهلة Headers الخاصة بـ Node أثناء رفع Cloudflare Pages عند الحاجة.
 - `src/template.html` — قالب الصفحة.
 - `assets/` — CSS/JS.
@@ -21,6 +23,7 @@
 npm install
 node scripts/extract-wxr.mjs "C:\path\to\export.xml"
 node scripts/download-images.mjs
+node scripts/enhance-articles.mjs
 node scripts/build.mjs
 ```
 

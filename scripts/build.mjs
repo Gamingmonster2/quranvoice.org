@@ -11,6 +11,7 @@ const posts = readJson('posts.json').filter(p => p.status === 'publish' && p.pos
 const pages = readJson('pages.json').filter(p => p.status === 'publish' && p.postType === 'page');
 const redirects = readJson('redirects.json');
 const categories = readJson('categories.json');
+const enhancements = readJsonOptional('enhancements.json');
 
 posts.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -65,39 +66,55 @@ generateSitemap();
 console.log(`Built ${allPages.length} URLs, posts=${posts.length}, pages=${pages.length}`);
 
 function generateContentPage(item, kind) {
-  const title = esc(item.title || siteName);
-  const desc = makeDesc(item);
+  const enh = kind === 'post' ? (enhancements[String(item.id)] || null) : null;
+  const displayTitle = enh?.title || item.title || siteName;
+  const title = esc(displayTitle);
+  const desc = enh?.description || makeDesc(item);
   const canonical = siteUrl + item.path;
   const ogType = kind === 'post' ? 'article' : 'website';
-  const contentHtml = cleanContent(item.content || '');
+  const contentHtml = cleanContent(enh?.content || item.content || '');
   const dateStr = fmtDate(item.date);
+  const modifiedDate = enh?.dateModified || item.modified || item.date;
   const cats = (item.categories || []).map(c => `<a href="/category/${catSlug(c)}/">${esc(c.name)}</a>`).join('، ');
   const breadcrumb = kind === 'post'
-    ? `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <a href="/blog/">المدونة</a> / <span>${esc(item.title)}</span></nav>`
-    : `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <span>${esc(item.title)}</span></nav>`;
+    ? `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <a href="/blog/">المدونة</a> / <span>${esc(displayTitle)}</span></nav>`
+    : `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <span>${esc(displayTitle)}</span></nav>`;
   const metaLine = kind === 'post'
-    ? `<div class="meta"><span>📅 ${dateStr}</span>${cats ? `<span>🏷️ ${cats}</span>` : ''}</div>`
+    ? `<div class="meta">${enh ? '' : `<span>📅 ${dateStr}</span>`}${cats ? `<span>🏷️ ${cats}</span>` : ''}</div>`
     : '';
+  const strip = enh ? articleStrip(enh, dateStr) : '';
   const article = `
     ${breadcrumb}
     <article class="article">
-      <h1>${esc(item.title)}</h1>
+      ${strip}
+      <h1>${title}</h1>
       ${metaLine}
       <div class="prose">${contentHtml || '<p class="empty">لا يوجد محتوى.</p>'}</div>
     </article>`;
   const ld = kind === 'post' ? {
-    '@context':'https://schema.org', '@type':'Article', headline:item.title,
-    datePublished:item.date, dateModified:item.modified || item.date,
+    '@context':'https://schema.org', '@type':'Article', headline:displayTitle,
+    description:desc, datePublished:item.date, dateModified:modifiedDate,
     mainEntityOfPage: canonical, url: canonical,
     publisher:{'@type':'Organization', name:siteName}, author:{'@type':'Organization', name:siteName}
   } : {
-    '@context':'https://schema.org', '@type':'WebPage', name:item.title, url: canonical,
-    datePublished:item.date, dateModified:item.modified || item.date,
+    '@context':'https://schema.org', '@type':'WebPage', name:displayTitle, url: canonical,
+    datePublished:item.date, dateModified:modifiedDate,
     isPartOf:{'@type':'WebSite', name:siteName, url:siteUrl}
   };
   const html = render({ title: `${title} | ${siteName}`, description: desc, canonical, ogType, content: article, jsonLd: ld });
   writePage(item.path, html);
-  allPages.push({ loc: canonical, lastmod: (item.modified || item.date || '').slice(0,10) });
+  allPages.push({ loc: canonical, lastmod: (modifiedDate || '').slice(0,10) });
+}
+
+function articleStrip(enh, publishedDate) {
+  return `<div class="article-strip" aria-label="معلومات المقالة">
+      <span class="article-strip__brand">📖 قرآن فويس</span>
+      <span class="article-strip__sep" aria-hidden="true">•</span>
+      <span>⏱️ مدة القراءة ${esc(enh.readingMinutes || 1)} دقيقة</span>
+      <span class="article-strip__sep" aria-hidden="true">•</span>
+      <span>نُشرت في ${esc(publishedDate)}</span>
+      <span class="article-strip__updated">تم التحديث ${esc(fmtDate(enh.dateModified))}</span>
+    </div>`;
 }
 
 function generateBlogIndex() {
@@ -166,8 +183,10 @@ function generateSitemap() {
 }
 
 function card(p) {
-  const desc = makeDesc(p);
-  return `<article class="card"><h3><a href="${p.path}">${esc(p.title)}</a></h3><div class="meta"><span>${fmtDate(p.date)}</span></div><p>${esc(desc)}</p></article>`;
+  const enh = enhancements[String(p.id)] || null;
+  const cardTitle = enh?.title || p.title;
+  const desc = enh?.description || makeDesc(p);
+  return `<article class="card"><h3><a href="${p.path}">${esc(cardTitle)}</a></h3><div class="meta"><span>${fmtDate(p.date)}</span></div><p>${esc(desc)}</p></article>`;
 }
 
 function paginate(current, total, href) {
@@ -231,3 +250,7 @@ function copyDir(src, dest) {
   }
 }
 function readJson(name) { return JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8')); }
+function readJsonOptional(name) {
+  const file = path.join(dataDir, name);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
