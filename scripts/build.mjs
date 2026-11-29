@@ -17,6 +17,7 @@ const asma = readJsonOptional('asma.json');
 const imageMap = readJsonOptional('image-map.json');
 const imageLookup = new Map(Object.entries(imageMap));
 const imagePathLookup = new Map([...imageLookup.values()].filter(x => x?.path && x?.width && x?.height).map(x => [x.path, x]));
+let asmaInstance = 0;
 
 posts.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -219,18 +220,24 @@ function renderSurah(surahNo, langId) {
       <div class="aya_en_by_sora" lang="${langCode}" dir="ltr">${plain(trVerses[i] || '')} <span class="sora_name_by_sora">${esc(info.en)} [${a}]</span>${trLink}</div>
     </div>`;
   }).join('');
+  const player = `<div class="qg-player-bar">
+    <audio class="qg-player" controls preload="none" aria-label="مشغّل التلاوة"></audio>
+    <span class="qg-player__label" aria-live="polite">اضغط على 🔊 عند أي آية للاستماع هنا داخل الموقع</span>
+  </div>`;
   return `<section class="quran-gateway quran-gateway--surah" data-surah="${n}" data-lang="${id}">
     <header class="qg-head">
       <h2 class="sora_title">${esc(info.en)} — ${esc(info.ar)}</h2>
       <p class="qg-source">آيات مضبوطة بصيغة ثابتة · ${esc(translation.label)} · <a href="/quran/${id}/">كل السور</a></p>
     </header>
+    ${player}
     <div class="qg-verses">${rows}</div>
   </section>`;
 }
 
 function audioLink(base, surah, ayah, label) {
   const file = `${String(surah).padStart(3, '0')}${String(ayah).padStart(3, '0')}.mp3`;
-  return ` <a class="qg-audio" href="${esc(`${base}/${file}`)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}">🔊</a>`;
+  const src = `${base}/${file}`;
+  return ` <a class="qg-audio" href="${esc(src)}" data-src="${esc(src)}" data-label="${esc(label)}" aria-label="${esc(label)}" title="${esc(label)} — استماع داخل الموقع"><span aria-hidden="true">🔊</span><span class="sr-only">${esc(label)}</span></a>`;
 }
 
 function plain(s) {
@@ -372,16 +379,74 @@ function replaceAsmaWidgets(html) {
 }
 
 function renderAsmaWidget(color) {
-  const cards = asma.names.map((n, i) => `
-    <li class="asma-card">
-      <span class="asma-card__num">${i + 1}</span>
-      <span class="asma-card__ar" lang="ar">${plain(n.ar)}</span>
-      <span class="asma-card__en">${plain(n.en)}</span>
-      <span class="asma-card__mean">${plain(n.mean)}</span>
-    </li>`).join('');
-  return `<section class="asma-widget" style="--asma-color:${esc(color)}">
-    <header class="asma-widget__head"><h2>أسماء الله الحسنى</h2><p>The 99 Names of Allah</p></header>
-    <ol class="asma-widget__list">${cards}</ol>
+  const id = `asma-app-${++asmaInstance}`;
+  const names = asma.names || [];
+  const cards = names.map((n, i) => `
+        <li class="asma-item" data-asma-item data-index="${i + 1}" data-ar="${esc(n.ar)}" data-en="${esc(n.en)}" data-mean="${esc(n.mean)}">
+          <span class="asma-item__num" aria-hidden="true">${i + 1}</span>
+          <span class="asma-item__text">
+            <span class="asma-item__ar" lang="ar" dir="rtl">${plain(n.ar)}</span>
+            <span class="asma-item__en" lang="en" dir="ltr">${plain(n.en)}</span>
+            <span class="asma-item__mean" lang="en" dir="ltr">${plain(n.mean)}</span>
+          </span>
+        </li>`).join('');
+  return `<section class="asma-app" id="${id}" style="--asma-color:${esc(color)}" data-asma data-asma-view="grid" data-asma-lang="both" aria-labelledby="${id}-title">
+    <header class="asma-app__head">
+      <div>
+        <span class="asma-app__eyebrow">تأمّل · Translate · Recite</span>
+        <h2 id="${id}-title">أسماء الله الحسنى</h2>
+        <p>The 99 Names of Allah — العربية والإنجليزية مع المعنى</p>
+      </div>
+      <div class="asma-app__badge" aria-label="عدد الأسماء"><strong>${names.length}</strong><span>اسمًا</span></div>
+    </header>
+
+    <div class="asma-toolbar" role="group" aria-label="أدوات عرض الأسماء">
+      <label class="asma-control asma-control--search">
+        <span>بحث سريع</span>
+        <input type="search" data-asma-search placeholder="مثال: الرحمن / Merciful" autocomplete="off">
+      </label>
+      <div class="asma-control">
+        <span>طريقة العرض</span>
+        <div class="asma-segment" role="group" aria-label="طريقة العرض">
+          <button type="button" data-asma-view="grid" class="is-active" aria-pressed="true">شبكة</button>
+          <button type="button" data-asma-view="list" aria-pressed="false">قائمة</button>
+          <button type="button" data-asma-view="large" aria-pressed="false">كبير</button>
+        </div>
+      </div>
+      <label class="asma-control">
+        <span>اللغة</span>
+        <select data-asma-lang>
+          <option value="both">العربية + English</option>
+          <option value="ar">العربية فقط</option>
+          <option value="en">English only</option>
+        </select>
+      </label>
+      <label class="asma-control">
+        <span>الخط</span>
+        <select data-asma-font>
+          <option value="amiri">أميري — Amiri</option>
+          <option value="naskh">نسخ — Noto Naskh</option>
+          <option value="scheherazade">الشرح — Scheherazade</option>
+          <option value="ruqaa">رقعة — Aref Ruqaa</option>
+          <option value="tajawal">طجوال — Tajawal</option>
+          <option value="cairo">القاهرة — Cairo</option>
+        </select>
+      </label>
+      <label class="asma-control asma-control--size">
+        <span>الحجم <output data-asma-size-output>24</output>px</span>
+        <input type="range" data-asma-size min="18" max="36" step="1" value="24">
+      </label>
+      <label class="asma-check">
+        <input type="checkbox" data-asma-mean checked>
+        <span>إظهار المعاني</span>
+      </label>
+      <button type="button" class="asma-reset" data-asma-reset>إعادة الضبط</button>
+    </div>
+
+    <div class="asma-status" aria-live="polite">عرض <strong data-asma-count>${names.length}</strong> من ${names.length} اسمًا</div>
+    <ol class="asma-app__list" data-asma-list>${cards}</ol>
+    <p class="asma-app__empty" data-asma-empty hidden>لا توجد أسماء مطابقة. جرّب كلمة أخرى.</p>
+    <footer class="asma-app__foot">الأسماء الكاملة مضمّنة في الصفحة وتعمل بدون JavaScript؛ الأدوات أعلاه تُحسّن العرض فقط.</footer>
   </section>`;
 }
 
@@ -404,23 +469,54 @@ function renderQuranShortcodes(html) {
 
 function rewriteImages(html) {
   let s = String(html || '');
-  const entries = [...imageLookup.entries()].sort((a, b) => b[0].length - a[0].length);
-  for (const [url, info] of entries) {
-    if (!info?.path) continue;
-    const altUrl = url.replace(/&/g, '&amp;');
-    for (const key of new Set([url, altUrl])) {
-      s = s.split(key).join(info.path);
-    }
-  }
+  // Replace whole URLs only. Prefix replacement used to turn *.jpg.webp into
+  // /media/img/....webp.webp because the map contained only the *.jpg key.
+  s = s.replace(/(?:https?:\/\/|\/)[\p{L}\p{N}\-._~:\/?#\[\]@!$&'()*+,;=%]+/gu, raw => imageTarget(raw) || raw);
   s = s.replace(/<img\b([^>]*)>/gi, (tag, attrs) => {
-    if (/\bloading\s*=/.test(attrs)) return tag;
     const src = (attrs.match(/\bsrc="([^"]+)"/i) || [])[1];
     const info = src && imagePathLookup.get(src);
-    const dims = info?.width && info?.height ? ` width="${info.width}" height="${info.height}"` : '';
+    const add = [];
+    if (info?.width && info?.height && !/\bwidth\s*=/.test(attrs)) {
+      add.push(` width="${info.width}" height="${info.height}"`);
+    }
+    if (!/\bloading\s*=/.test(attrs)) add.push(' loading="lazy"');
+    if (!/\bdecoding\s*=/.test(attrs)) add.push(' decoding="async"');
     const clean = attrs.replace(/\s*\/\s*$/, '');
-    return `<img${clean}${dims} loading="lazy" decoding="async">`;
+    return `<img${clean}${add.join('')}>`;
   });
   return s;
+}
+
+function imageTarget(raw) {
+  const value = String(raw || '');
+  const candidates = new Set([value, decodeHtmlEntities(value)]);
+  for (const item of [...candidates]) {
+    candidates.add(item.replace(/&/g, '&amp;'));
+    candidates.add(decodeHtmlEntities(item));
+    // WordPress occasionally stored a WebP copy with the original extension
+    // still present: image.jpg.webp / image.png.webp. Map that to the same
+    // optimized WebP as the original upload instead of leaving a double suffix.
+    const stripped = item.replace(/\.(jpe?g|png|gif)\.webp$/i, '$1');
+    if (stripped !== item) {
+      candidates.add(stripped);
+      candidates.add(stripped.replace(/&/g, '&amp;'));
+    }
+  }
+  for (const key of candidates) {
+    const info = imageLookup.get(key);
+    if (info?.path) return info.path;
+  }
+  return null;
+}
+
+function decodeHtmlEntities(s) {
+  return String(s || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#039;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
 }
 
 function makeDesc(item) {

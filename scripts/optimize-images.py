@@ -38,7 +38,9 @@ URL_RE = re.compile(
     re.I,
 )
 REL_RE = re.compile(r'(?<![\w/])/(?:wp-content/uploads|media)/[^\s"\'<>\\\)\}]+?\.(?:jpe?g|png|webp|gif)', re.I)
-IMG_EXT = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+IMG_TAG_RE = re.compile(r'<img\b[^>]*>', re.I)
+IMG_URL_ATTR_RE = re.compile(r'\b(?:src|srcset|data-src|data-original)=["\']([^"\']+)["\']', re.I)
+IMG_EXT = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico'}
 LOCAL_HOSTS = {'quranvoice.org', 'www.quranvoice.org'}
 
 mapping: dict[str, dict] = {}
@@ -123,15 +125,25 @@ def add_mapping(keys: set[str], dest: Path, dims: dict) -> None:
         shutil.copyfile(dest, OUT_DIR / 'home-hero.webp')
 
 
+def with_webp_suffix(urls: set[str]) -> set[str]:
+    return {url + '.webp' for url in urls if url and not url.lower().endswith('.webp')}
+
+
 def process(source_key: str, source: bytes | Path, filename: str, extra_keys: set[str] | None = None) -> None:
-    dest = output_path(source_key, filename)
     keys = [source_key]
     for key in extra_keys or []:
         if key not in keys:
             keys.append(key)
-    if source_key in mapping and Path(PUBLIC / str(mapping[source_key]['path']).lstrip('/')).exists():
+    cached = mapping.get(source_key)
+    cached_path = cached.get('path') if isinstance(cached, dict) else None
+    if cached_path and Path(PUBLIC / str(cached_path).lstrip('/')).is_file():
+        cached_file = PUBLIC / str(cached_path).lstrip('/')
+        with Image.open(cached_file) as existing:
+            dims = {'width': existing.width, 'height': existing.height}
+        add_mapping(keys, cached_file, dims)
         stats['reused'] += 1
         return
+    dest = output_path(source_key, filename)
     try:
         if isinstance(source, Path):
             if not source.is_file():
@@ -164,7 +176,8 @@ for file in sorted(UPLOADS.rglob('*')):
     rel = '/' + file.relative_to(PUBLIC).as_posix()
     abs_url = 'https://quranvoice.org' + rel
     www_url = 'https://www.quranvoice.org' + rel
-    process(abs_url, file, file.name, {rel, www_url})
+    aliases = {rel, www_url} | with_webp_suffix({rel, abs_url, www_url})
+    process(abs_url, file, file.name, aliases)
 
 # 2) External images referenced by published posts/pages are fetched once.
 content = ''
@@ -175,7 +188,25 @@ for name in ('posts.json', 'pages.json'):
             content += '\n' + str(item.get('content') or '')
 external: set[str] = set()
 missing_uploads: set[str] = set()
-for raw in list(URL_RE.findall(content)) + list(REL_RE.findall(content)):
+tag_urls: set[str] = set()
+# URL_RE only sees file extensions, so extensionless CDN images (picsum,
+# archive.org thumbnails, Google thumbnails) used to be skipped. Read the
+# actual <img> attributes as well, including every srcset candidate.
+for tag in IMG_TAG_RE.finditer(content):
+    for attr in IMG_URL_ATTR_RE.finditer(tag.group(0)):
+        name = attr.group(0).split('=', 1)[0].strip().lower()
+        value = clean_url(attr.group(1))
+        if not value:
+            continue
+        if name == 'srcset':
+            for part in value.split(','):
+                pieces = part.strip().split()
+                if pieces:
+                    tag_urls.add(clean_url(pieces[0]))
+        else:
+            tag_urls.add(value)
+
+for raw in list(URL_RE.findall(content)) + list(REL_RE.findall(content)) + sorted(tag_urls):
     url = clean_url(raw)
     if not url.startswith('http') and not url.startswith('/'):
         continue
@@ -200,7 +231,8 @@ for url in sorted(missing_uploads):
     try:
         local.parent.mkdir(parents=True, exist_ok=True)
         local.write_bytes(download(abs_url))
-        process(abs_url, local, local.name, {rel, www_url})
+        aliases = {rel, www_url} | with_webp_suffix({rel, abs_url, www_url})
+        process(abs_url, local, local.name, aliases)
     except Exception as exc:  # noqa: BLE001
         stats['failed'] += 1
         print(f'UPLOAD FAILED {abs_url[:120]}: {exc}')
@@ -215,6 +247,19 @@ for url in sorted(external):
     except Exception as exc:  # noqa: BLE001
         stats['failed'] += 1
         print(f'DOWNLOAD FAILED {url[:120]}: {exc}')
+
+# Some WXR content points to a WebP copy while keeping the original extension
+# (image.jpg.webp). Reuse the already optimized original for that URL spelling.
+for key, entry in list(mapping.items()):
+    if not isinstance(entry, dict) or not entry.get('path'):
+        continue
+    match = re.search(r'(\.(?:jpe?g|png|gif|ico))(?=\?|$)', key, re.I)
+    if not match:
+        continue
+    alias = key[:match.end(1)] + '.webp' + key[match.end(1):]
+    mapping[alias] = entry
+    if '&' in alias:
+        mapping[alias.replace('&', '&amp;')] = entry
 
 stats['candidates'] = len(list(UPLOADS.rglob('*'))) + len(external) + len(missing_uploads)
 MAP_FILE.write_text(json.dumps(mapping, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
