@@ -218,6 +218,11 @@ function render({ title, description, canonical, ogType, content, jsonLd }) {
 
 function cleanContent(html) {
   let s = String(html || '');
+  // Editor-only comments and embedded widget CSS/JS must not leak into the
+  // static theme or override the global Kadence-style design tokens.
+  s = s.replace(/<!--[\s\S]*?-->/g, '');
+  s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+  s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   // remove blogger clear divs
   s = s.replace(/<div[^>]*style="[^"]*clear:\s*both;?[^"]*"[^>]*>\s*(?:&nbsp;|\s|<a[^>]*>\s*<\/a>)*<\/div>/gi, '');
   // convert absolute site links to relative
