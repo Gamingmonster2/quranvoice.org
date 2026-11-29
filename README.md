@@ -11,6 +11,7 @@
 - `data/enhancements.json` — طبقة التحسين التي يقرأها `build.mjs` قبل توليد الصفحات.
 - `scripts/deploy-network-shim.cjs` — إلغاء مهلة Headers الخاصة بـ Node أثناء رفع Cloudflare Pages عند الحاجة.
 - `src/template.html` — قالب الصفحة.
+- `assets/css/style.css` — نظام التصميم: palette Kadence، خطوط Tajawal/Amiri، صفوف عريضة، ومكوّنات مشتركة.
 - `assets/` — CSS/JS.
 - `functions/index.js` — تحويل روابط `?p=` و`?page_id=` القديمة على الجذر فقط، حتى لا تستهلك بقية الصفحات والصور حصة Workers اليومية.
 - `dist/_routes.json` — يقيّد استدعاء Functions على `/` فقط؛ كل المسارات الأخرى ملفات ثابتة مجانية غير محدودة الطلبات.

@@ -76,18 +76,19 @@ function generateContentPage(item, kind) {
   const dateStr = fmtDate(item.date);
   const modifiedDate = enh?.dateModified || item.modified || item.date;
   const cats = (item.categories || []).map(c => `<a href="/category/${catSlug(c)}/">${esc(c.name)}</a>`).join('، ');
+  const isHome = kind === 'page' && item.path === '/';
   const breadcrumb = kind === 'post'
     ? `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <a href="/blog/">المدونة</a> / <span>${esc(displayTitle)}</span></nav>`
-    : `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <span>${esc(displayTitle)}</span></nav>`;
+    : isHome ? '' : `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <span>${esc(displayTitle)}</span></nav>`;
   const metaLine = kind === 'post'
     ? `<div class="meta">${enh ? '' : `<span>📅 ${dateStr}</span>`}${cats ? `<span>🏷️ ${cats}</span>` : ''}</div>`
     : '';
   const strip = enh ? articleStrip(enh, dateStr) : '';
   const article = `
     ${breadcrumb}
-    <article class="article">
+    <article class="article${isHome ? ' page-home' : ''}">
       ${strip}
-      <h1>${title}</h1>
+      ${isHome ? '' : `<h1>${title}</h1>`}
       ${metaLine}
       <div class="prose">${contentHtml || '<p class="empty">لا يوجد محتوى.</p>'}</div>
     </article>`;
