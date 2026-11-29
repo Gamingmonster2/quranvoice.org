@@ -6,7 +6,10 @@
   "scripts": {
     "extract": "node scripts/extract-wxr.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node scripts/check.mjs"
+    "quran-data": "node scripts/fetch-quran-gateway.mjs",
+    "asma-data": "node scripts/extract-asma.mjs",
+    "images": "python scripts/optimize-images.py",
+    "check": "node scripts/check-redirect-map.mjs"
   },
   "repository": {
     "type": "git",

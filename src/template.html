@@ -16,6 +16,7 @@
   <meta name="twitter:title" content="{{TITLE}}">
   <meta name="twitter:description" content="{{DESCRIPTION}}">
   {{TW_IMAGE}}
+  <link rel="icon" href="/assets/img/logo.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +27,10 @@
 <body>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="/">{{SITE_NAME}}</a>
+      <a class="brand" href="/" aria-label="{{SITE_NAME}} - الرئيسية">
+        <img class="brand__logo" src="/assets/img/logo.webp" width="56" height="56" alt="" fetchpriority="high" decoding="async">
+        <span>{{SITE_NAME}}</span>
+      </a>
       <nav class="nav-links" aria-label="التنقل الرئيسي">
         <a href="/">الرئيسية</a>
         <a href="/blog/">المدونة</a>
@@ -39,7 +43,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>© {{YEAR}} {{SITE_NAME}}. جميع الحقوق محفوظة.</p>
-      <p class="muted">محتوى قرآني وإسلامي - تم نقله إلى بنية ثابتة سريعة.</p>
+      <p class="muted">محتوى قرآني وإسلامي - تم نقله إلى بنية ثابتة سريعة. الآيات من بيانات Quran Gateway (EDC) بصيغة ثابتة.</p>
     </div>
   </footer>
 </body>

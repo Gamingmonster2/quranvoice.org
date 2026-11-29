@@ -1,0 +1,504 @@
+{
+  "meta": {
+    "source": "Embedded custom widget data in quranvoice.WordPress.2026-11-26.xml",
+    "widgetClass": "asma-widget-embed",
+    "targetPath": "/%d8%a3%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%84%d9%87-%d8%a7%d9%84%d8%ad%d8%b3%d9%86%d9%89/"
+  },
+  "names": [
+    {
+      "ar": "ٱللَّٰه",
+      "en": "Allah",
+      "mean": "The God"
+    },
+    {
+      "ar": "ٱلرَّحْمَٰن",
+      "en": "Ar-Rahman",
+      "mean": "The Most Gracious"
+    },
+    {
+      "ar": "ٱلرَّحِيم",
+      "en": "Ar-Rahim",
+      "mean": "The Most Merciful"
+    },
+    {
+      "ar": "ٱلْمَلِك",
+      "en": "Al-Malik",
+      "mean": "The King"
+    },
+    {
+      "ar": "ٱلْقُدُّوس",
+      "en": "Al-Quddus",
+      "mean": "The Most Holy"
+    },
+    {
+      "ar": "ٱلسَّلَام",
+      "en": "As-Salam",
+      "mean": "The Source of Peace"
+    },
+    {
+      "ar": "ٱلْمُؤْمِن",
+      "en": "Al-Mu'min",
+      "mean": "The Granter of Security"
+    },
+    {
+      "ar": "ٱلْمُهَيْمِن",
+      "en": "Al-Muhaymin",
+      "mean": "The Controller"
+    },
+    {
+      "ar": "ٱلْعَظِيم",
+      "en": "Al-'Azim",
+      "mean": "The Magnificent"
+    },
+    {
+      "ar": "ٱلْجَبَّار",
+      "en": "Al-Jabbar",
+      "mean": "The Compeller"
+    },
+    {
+      "ar": "ٱلْمُتَكَبِّر",
+      "en": "Al-Mutakabbir",
+      "mean": "The Supreme"
+    },
+    {
+      "ar": "ٱلْخَالِق",
+      "en": "Al-Khaliq",
+      "mean": "The Creator"
+    },
+    {
+      "ar": "ٱلْبَارِئ",
+      "en": "Al-Bari'",
+      "mean": "The Evolver"
+    },
+    {
+      "ar": "ٱلْمُصَوِّر",
+      "en": "Al-Musawwir",
+      "mean": "The Fashioner"
+    },
+    {
+      "ar": "ٱلْغَفَّار",
+      "en": "Al-Ghaffar",
+      "mean": "The Constant Forgiver"
+    },
+    {
+      "ar": "ٱلْقَهَّار",
+      "en": "Al-Qahhar",
+      "mean": "The All-Dominant"
+    },
+    {
+      "ar": "ٱلْوَهَّاب",
+      "en": "Al-Wahhab",
+      "mean": "The Bestower"
+    },
+    {
+      "ar": "ٱلرَّزَّاق",
+      "en": "Ar-Razzaq",
+      "mean": "The Provider"
+    },
+    {
+      "ar": "ٱلْفَتَّاح",
+      "en": "Al-Fattah",
+      "mean": "The Opener"
+    },
+    {
+      "ar": "ٱلْعَلِيم",
+      "en": "Al-'Alim",
+      "mean": "The All-Knowing"
+    },
+    {
+      "ar": "ٱلْقَابِض",
+      "en": "Al-Qabid",
+      "mean": "The Withholder"
+    },
+    {
+      "ar": "ٱلْبَاسِط",
+      "en": "Al-Basit",
+      "mean": "The Extender"
+    },
+    {
+      "ar": "ٱلْخَافِض",
+      "en": "Al-Khafid",
+      "mean": "The Reducer"
+    },
+    {
+      "ar": "ٱلرَّافِع",
+      "en": "Ar-Rafi'",
+      "mean": "The Exalter"
+    },
+    {
+      "ar": "ٱلْمُعِزّ",
+      "en": "Al-Mu'izz",
+      "mean": "The Honorer"
+    },
+    {
+      "ar": "ٱلْمُذِلّ",
+      "en": "Al-Mudhill",
+      "mean": "The Humiliator"
+    },
+    {
+      "ar": "ٱلسَّمِيع",
+      "en": "As-Sami'",
+      "mean": "The All-Hearing"
+    },
+    {
+      "ar": "ٱلْبَصِير",
+      "en": "Al-Basir",
+      "mean": "The All-Seeing"
+    },
+    {
+      "ar": "ٱلْحَكَم",
+      "en": "Al-Hakam",
+      "mean": "The Judge"
+    },
+    {
+      "ar": "ٱلْعَدْل",
+      "en": "Al-'Adl",
+      "mean": "The Just"
+    },
+    {
+      "ar": "ٱللَّطِيف",
+      "en": "Al-Latif",
+      "mean": "The Subtle One"
+    },
+    {
+      "ar": "ٱلْخَبِير",
+      "en": "Al-Khabir",
+      "mean": "The All-Aware"
+    },
+    {
+      "ar": "ٱلْحَلِيم",
+      "en": "Al-Halim",
+      "mean": "The Forbearing"
+    },
+    {
+      "ar": "ٱلْغَفُور",
+      "en": "Al-Ghafur",
+      "mean": "The All-Forgiving"
+    },
+    {
+      "ar": "ٱلشَّكُور",
+      "en": "Ash-Shakur",
+      "mean": "The Appreciative"
+    },
+    {
+      "ar": "ٱلْعَلِيّ",
+      "en": "Al-'Aliyy",
+      "mean": "The Most High"
+    },
+    {
+      "ar": "ٱلْكَبِير",
+      "en": "Al-Kabir",
+      "mean": "The Most Great"
+    },
+    {
+      "ar": "ٱلْحَفِيظ",
+      "en": "Al-Hafiz",
+      "mean": "The Preserver"
+    },
+    {
+      "ar": "ٱلْمُقِيت",
+      "en": "Al-Muqit",
+      "mean": "The Sustainer"
+    },
+    {
+      "ar": "ٱلْحَسِيب",
+      "en": "Al-Hasib",
+      "mean": "The Reckoner"
+    },
+    {
+      "ar": "ٱلْجَلِيل",
+      "en": "Al-Jalil",
+      "mean": "The Majestic"
+    },
+    {
+      "ar": "ٱلْكَرِيم",
+      "en": "Al-Karim",
+      "mean": "The Generous"
+    },
+    {
+      "ar": "ٱلرَّقِيب",
+      "en": "Ar-Raqib",
+      "mean": "The Watchful"
+    },
+    {
+      "ar": "ٱلْمُجِيب",
+      "en": "Al-Mujib",
+      "mean": "The Responsive"
+    },
+    {
+      "ar": "ٱلْوَاسِع",
+      "en": "Al-Wasi'",
+      "mean": "The All-Encompassing"
+    },
+    {
+      "ar": "ٱلْحَكِيم",
+      "en": "Al-Hakim",
+      "mean": "The Wise"
+    },
+    {
+      "ar": "ٱلْوَدُود",
+      "en": "Al-Wadud",
+      "mean": "The Loving"
+    },
+    {
+      "ar": "ٱلْمَجِيد",
+      "en": "Al-Majid",
+      "mean": "The Glorious"
+    },
+    {
+      "ar": "ٱلْبَاعِث",
+      "en": "Al-Ba'ith",
+      "mean": "The Resurrector"
+    },
+    {
+      "ar": "ٱلشَّهِيد",
+      "en": "Ash-Shahid",
+      "mean": "The Witness"
+    },
+    {
+      "ar": "ٱلْحَقّ",
+      "en": "Al-Haqq",
+      "mean": "The Truth"
+    },
+    {
+      "ar": "ٱلْوَكِيل",
+      "en": "Al-Wakil",
+      "mean": "The Trustee"
+    },
+    {
+      "ar": "ٱلْقَوِيّ",
+      "en": "Al-Qawiyy",
+      "mean": "The Strong"
+    },
+    {
+      "ar": "ٱلْمَتِين",
+      "en": "Al-Matin",
+      "mean": "The Firm"
+    },
+    {
+      "ar": "ٱلْوَلِيّ",
+      "en": "Al-Waliyy",
+      "mean": "The Friend"
+    },
+    {
+      "ar": "ٱلْحَمِيد",
+      "en": "Al-Hamid",
+      "mean": "The Praiseworthy"
+    },
+    {
+      "ar": "ٱلْمُحْصِي",
+      "en": "Al-Muhsi",
+      "mean": "The Accounter"
+    },
+    {
+      "ar": "ٱلْمُبْدِئ",
+      "en": "Al-Mubdi'",
+      "mean": "The Originator"
+    },
+    {
+      "ar": "ٱلْمُعِيد",
+      "en": "Al-Mu'id",
+      "mean": "The Restorer"
+    },
+    {
+      "ar": "ٱلْمُحْيِي",
+      "en": "Al-Muhyi",
+      "mean": "The Giver of Life"
+    },
+    {
+      "ar": "ٱلْمُمِيت",
+      "en": "Al-Mumit",
+      "mean": "The Taker of Life"
+    },
+    {
+      "ar": "ٱلْحَيّ",
+      "en": "Al-Hayy",
+      "mean": "The Ever-Living"
+    },
+    {
+      "ar": "ٱلْقَيُّوم",
+      "en": "Al-Qayyum",
+      "mean": "The Self-Subsisting"
+    },
+    {
+      "ar": "ٱلْوَاجِد",
+      "en": "Al-Wajid",
+      "mean": "The Finder"
+    },
+    {
+      "ar": "ٱلْمَاجِد",
+      "en": "Al-Majid",
+      "mean": "The Noble"
+    },
+    {
+      "ar": "ٱلْوَاحِد",
+      "en": "Al-Wahid",
+      "mean": "The One"
+    },
+    {
+      "ar": "ٱلْأَحَد",
+      "en": "Al-Ahad",
+      "mean": "The Unique"
+    },
+    {
+      "ar": "ٱلصَّمَد",
+      "en": "As-Samad",
+      "mean": "The Eternal"
+    },
+    {
+      "ar": "ٱلْقَادِر",
+      "en": "Al-Qadir",
+      "mean": "The Capable"
+    },
+    {
+      "ar": "ٱلْمُقْتَدِر",
+      "en": "Al-Muqtadir",
+      "mean": "The Powerful"
+    },
+    {
+      "ar": "ٱلْمُقَدِّم",
+      "en": "Al-Muqaddim",
+      "mean": "The Expediter"
+    },
+    {
+      "ar": "ٱلْمُؤَخِّر",
+      "en": "Al-Mu'akhkhir",
+      "mean": "The Delayer"
+    },
+    {
+      "ar": "ٱلْأَوَّل",
+      "en": "Al-Awwal",
+      "mean": "The First"
+    },
+    {
+      "ar": "ٱلْآخِر",
+      "en": "Al-Akhir",
+      "mean": "The Last"
+    },
+    {
+      "ar": "ٱلظَّاهِر",
+      "en": "Az-Zahir",
+      "mean": "The Manifest"
+    },
+    {
+      "ar": "ٱلْبَاطِن",
+      "en": "Al-Batin",
+      "mean": "The Hidden"
+    },
+    {
+      "ar": "ٱلْوَالِي",
+      "en": "Al-Wali",
+      "mean": "The Governor"
+    },
+    {
+      "ar": "ٱلْمُتَعَالِي",
+      "en": "Al-Muta'ali",
+      "mean": "The Supreme"
+    },
+    {
+      "ar": "ٱلْبَرّ",
+      "en": "Al-Barr",
+      "mean": "The Source of Goodness"
+    },
+    {
+      "ar": "ٱلتَّوَّاب",
+      "en": "At-Tawwab",
+      "mean": "The Acceptor of Repentance"
+    },
+    {
+      "ar": "ٱلْمُنْتَقِم",
+      "en": "Al-Muntaqim",
+      "mean": "The Avenger"
+    },
+    {
+      "ar": "ٱلْعَفُوّ",
+      "en": "Al-'Afuww",
+      "mean": "The Pardoner"
+    },
+    {
+      "ar": "ٱلرَّءُوف",
+      "en": "Ar-Ra'uf",
+      "mean": "The Compassionate"
+    },
+    {
+      "ar": "مَالِكُ ٱلْمُلْكُ",
+      "en": "Malik-ul-Mulk",
+      "mean": "Master of Sovereignty"
+    },
+    {
+      "ar": "ذُو ٱلْجَلَالِ وَٱلْإِكْرَامِ",
+      "en": "Zul-Jalali-wal-Ikram",
+      "mean": "Lord of Majesty and Generosity"
+    },
+    {
+      "ar": "ٱلْمُقْسِط",
+      "en": "Al-Muqsit",
+      "mean": "The Equitable"
+    },
+    {
+      "ar": "ٱلْجَامِع",
+      "en": "Al-Jami'",
+      "mean": "The Gatherer"
+    },
+    {
+      "ar": "ٱلْغَنِيّ",
+      "en": "Al-Ghaniyy",
+      "mean": "The Self-Sufficient"
+    },
+    {
+      "ar": "ٱلْمُغْنِي",
+      "en": "Al-Mughni",
+      "mean": "The Enricher"
+    },
+    {
+      "ar": "ٱلْمَانِع",
+      "en": "Al-Mani'",
+      "mean": "The Preventer"
+    },
+    {
+      "ar": "ٱلضَّارّ",
+      "en": "Ad-Darr",
+      "mean": "The Distresser"
+    },
+    {
+      "ar": "ٱلنَّافِع",
+      "en": "An-Nafi'",
+      "mean": "The Propitious"
+    },
+    {
+      "ar": "ٱلنُّور",
+      "en": "An-Nur",
+      "mean": "The Light"
+    },
+    {
+      "ar": "ٱلْهَادِي",
+      "en": "Al-Hadi",
+      "mean": "The Guide"
+    },
+    {
+      "ar": "ٱلْبَدِيع",
+      "en": "Al-Badi'",
+      "mean": "The Incomparable"
+    },
+    {
+      "ar": "ٱلْبَاقِي",
+      "en": "Al-Baqi",
+      "mean": "The Everlasting"
+    },
+    {
+      "ar": "ٱلْوَارِث",
+      "en": "Al-Warith",
+      "mean": "The Inheritor"
+    },
+    {
+      "ar": "ٱلرَّشِيد",
+      "en": "Ar-Rashid",
+      "mean": "The Guide to the Right Path"
+    },
+    {
+      "ar": "ٱلصَّبُور",
+      "en": "As-Sabur",
+      "mean": "The Patient"
+    }
+  ]
+}

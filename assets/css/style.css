@@ -53,7 +53,7 @@ img,iframe,video{max-width:100%;height:auto}iframe{border:0;border-radius:var(--
 .article.page-home .prose{max-width:none}
 .article.page-home .prose>.wp-block-kadence-column{padding:var(--gap-lg) 0;border-bottom:1px solid var(--line);background:var(--palette9)}
 .article.page-home .prose>.wp-block-kadence-column:nth-child(even){background:var(--palette8)}
-.article.page-home .prose>.wp-block-kadence-column:first-child{display:none}
+.article.page-home .prose>.wp-block-kadence-column:first-child{min-height:clamp(220px,34vw,420px);margin-bottom:var(--gap-md);border-radius:var(--radius-lg);background:#253b35 url('/media/img/home-hero.webp') center 52%/cover no-repeat;box-shadow:var(--shadow)}
 .article.page-home .prose>.wp-block-kadence-column:nth-child(2){background:var(--palette7);padding:clamp(36px,7vw,96px) 0}
 .article.page-home .prose>.wp-block-kadence-column>.kt-inside-inner-col{width:min(var(--content-width),calc(100% - (var(--edge-padding) * 2)));margin-inline:auto}
 .article.page-home .prose>.wp-block-kadence-column:nth-child(2) h1{font-size:clamp(2.4rem,6vw,4.5rem);margin-bottom:6px}
@@ -74,3 +74,49 @@ img,iframe,video{max-width:100%;height:auto}iframe{border:0;border-radius:var(--
 .prose .hover\:scale-110:hover{transform:scale(1.1)}
 @media (max-width:640px){.article{padding:20px}.hero{padding:24px}.nav{align-items:flex-start;flex-direction:column}.article-strip__updated{margin-inline-start:0;width:100%;text-align:center}.video-embed{padding:12px;margin-inline:-8px}.video-frame--tv[data-shape="wide"]{aspect-ratio:825/360}.article.page-home .prose>.wp-block-kadence-column{padding:var(--gap-md) 0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prose .transition-all,.prose .transition-colors{transition:none}.prose .hover\:scale-110:hover{transform:none}}
+/* Static Quran Gateway output (data only, no plugin/JS) */
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand__logo{width:56px;height:56px;flex:none;border-radius:50%;object-fit:contain;background:#fff;padding:2px}
+.prose img[loading="lazy"]{background:var(--palette8)}
+.prose figure{margin:18px 0}
+.prose figcaption{font-size:.92rem;color:var(--palette5);line-height:1.8;text-align:center}
+.quran-gateway{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:clamp(16px,3vw,28px)}
+.quran-gateway .sora_title{margin:0 0 8px;font-size:clamp(1.6rem,3vw,2.3rem);color:var(--palette2)}
+.qg-source{margin:0 0 18px;font-size:.9rem;color:var(--palette6)}
+.qg-head{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.qg-verses{display:grid;gap:10px;margin-top:16px}
+.quran_gateway_by_sora{padding:12px 14px;border-radius:var(--radius);background:var(--palette9);border-right:3px solid var(--brand)}
+.quran_gateway_by_sora:nth-child(even){background:#fff;border-color:var(--palette7)}
+.aya_ar_by_sora{font-family:"Amiri",serif;font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:2.1;color:var(--palette2);text-align:right;direction:rtl;unicode-bidi:isolate}
+.aya_en_by_sora{margin-top:8px;font-size:.98rem;line-height:1.75;color:var(--palette5);text-align:left;direction:ltr;unicode-bidi:isolate}
+.sora_name_by_sora{display:inline-block;margin-inline-start:8px;font-family:"Tajawal",sans-serif;font-size:.72rem;font-weight:700;color:var(--brand);white-space:nowrap;vertical-align:middle}
+.qg-audio{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--palette7);color:var(--palette2);text-decoration:none;font-size:.85rem;vertical-align:middle}
+.qg-audio:hover{background:var(--brand);color:#fff;text-decoration:none}
+.qg-lang-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.qg-lang{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--palette4);font-weight:700;font-size:.9rem}
+.qg-lang:hover{background:var(--palette7);text-decoration:none}
+.qg-index-section{margin-top:28px}
+.qg-index-section>h2{font-size:1.7rem}
+.qg-sorah-list{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.qg-sorah-list li{margin:0}
+.qg-sorah-list a{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--palette9);color:var(--palette2);font-size:.9rem}
+.qg-sorah-list a:hover{border-color:var(--brand);background:var(--palette7);text-decoration:none}
+.qg-num{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:.8rem;font-weight:700}
+.qg-en{font-weight:700;font-size:.88rem}
+.qg-ar{font-family:"Amiri",serif;color:var(--palette5);font-size:.95rem}
+.quran-page .article-strip{margin-bottom:18px}
+/* Static 99 names widget replacing the old inline-script iframe widget */
+.asma-widget{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:var(--radius-lg);background:#fff;box-shadow:var(--shadow)}
+.asma-widget__head{padding:14px 18px;border-radius:var(--radius);background:linear-gradient(135deg,var(--asma-color,#40645c),var(--palette2));color:#fff;text-align:center}
+.asma-widget__head h2{margin:0;color:#fff;font-size:1.9rem}
+.asma-widget__head p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+.asma-widget__list{list-style:none;padding:14px;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:620px;overflow:auto}
+.asma-card{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--palette9)}
+.asma-card__num{grid-row:span 3;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--asma-color,var(--brand));color:#fff;font-size:.72rem;font-weight:700}
+.asma-card__ar{font-family:"Amiri",serif;font-size:1.25rem;font-weight:700;color:var(--palette2)}
+.asma-card__en{font-size:.82rem;font-weight:700;color:var(--palette5);direction:ltr;text-align:left}
+.asma-card__mean{font-size:.75rem;color:var(--palette6);direction:ltr;text-align:left;font-style:italic}
+.asma-widget--link{display:grid;gap:8px;justify-items:center;text-align:center;background:linear-gradient(135deg,var(--palette7),var(--palette9))}
+.asma-widget--link h2{margin:0}
+.asma-widget--link p{margin:0;color:var(--palette5);font-size:.92rem}
+@media (max-width:640px){.brand__logo{width:44px;height:44px}.quran-gateway{padding:14px}.aya_ar_by_sora{font-size:1.35rem;line-height:2}.qg-sorah-list{grid-template-columns:1fr}.asma-widget{padding:14px}.asma-widget__list{grid-template-columns:1fr;max-height:520px}.article.page-home .prose>.wp-block-kadence-column:first-child{min-height:220px}}

@@ -12,6 +12,11 @@ const pages = readJson('pages.json').filter(p => p.status === 'publish' && p.pos
 const redirects = readJson('redirects.json');
 const categories = readJson('categories.json');
 const enhancements = readJsonOptional('enhancements.json');
+const quran = readJsonOptional('quran-gateway.json');
+const asma = readJsonOptional('asma.json');
+const imageMap = readJsonOptional('image-map.json');
+const imageLookup = new Map(Object.entries(imageMap));
+const imagePathLookup = new Map([...imageLookup.values()].filter(x => x?.path && x?.width && x?.height).map(x => [x.path, x]));
 
 posts.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -57,6 +62,7 @@ const siteName = meta.site.title || 'Quran Voice';
 const allPages = [];
 for (const p of pages) generateContentPage(p, 'page');
 for (const p of posts) generateContentPage(p, 'post');
+generateQuranPages();
 generateBlogIndex();
 generateCategoryPages();
 generate404();
@@ -116,6 +122,119 @@ function articleStrip(enh, publishedDate) {
       <span>نُشرت في ${esc(publishedDate)}</span>
       <span class="article-strip__updated">تم التحديث ${esc(fmtDate(enh.dateModified))}</span>
     </div>`;
+}
+
+function generateQuranPages() {
+  if (!quran.surahs) return;
+  const langs = [1, 2, 3].filter(id => quran.translations?.[String(id)]);
+
+  const langNav = langs.map(id => `<a class="qg-lang" href="/quran/${id}/">${esc(quran.translations[String(id)].label)}</a>`).join('');
+  const lists = langs.map(id => `
+    <section class="qg-index-section" id="lang-${id}">
+      <h2>${esc(quran.translations[String(id)].label)}</h2>
+      ${renderSurahList(id)}
+    </section>`).join('');
+  const indexContent = `
+    <section class="hero"><h1>القرآن الكريم</h1><p>اقرأ السور آيةً بآية مع الترجمة، واستمع إلى التلاوة عبر روابط مباشرة.</p></section>
+    <nav class="qg-lang-nav" aria-label="الترجمات">${langNav}</nav>
+    ${lists}`;
+  const indexPath = '/quran/';
+  const indexHtml = render({
+    title: `القرآن الكريم | ${siteName}`, description: 'القرآن الكريم آية بآية مع الترجمات والتلاوة',
+    canonical: siteUrl + indexPath, ogType: 'website', content: indexContent,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'القرآن الكريم', url: siteUrl + indexPath }
+  });
+  writePage(indexPath, indexHtml);
+  allPages.push({ loc: siteUrl + indexPath, lastmod: '' });
+
+  // Language landing pages give stable URLs without query strings, so every
+  // surah stays a static file and never invokes a Pages Function.
+  for (const id of langs) {
+    const langPath = `/quran/${id}/`;
+    const langHtml = render({
+      title: `${quran.translations[String(id)].label} | ${siteName}`,
+      description: `القرآن الكريم مع ترجمة ${quran.translations[String(id)].label}`,
+      canonical: siteUrl + langPath, ogType: 'website',
+      content: `<section class="hero"><h1>${esc(quran.translations[String(id)].label)}</h1><p>اختر السورة لعرض الآيات مع الترجمة.</p></section>${renderSurahList(id)}`,
+      jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: quran.translations[String(id)].label, url: siteUrl + langPath }
+    });
+    writePage(langPath, langHtml);
+    allPages.push({ loc: siteUrl + langPath, lastmod: '' });
+  }
+
+  for (const id of langs) {
+    for (const info of quran.surahs) {
+      const pth = `/quran/${id}/${info.n}/`;
+      const label = quran.translations[String(id)].label;
+      const title = `${info.ar} — ${info.en} (${label})`;
+      const content = `
+        <nav class="breadcrumbs"><a href="/">الرئيسية</a> / <a href="/quran/">القرآن الكريم</a> / <a href="/quran/${id}/">${esc(label)}</a> / <span>${esc(info.ar)}</span></nav>
+        <article class="article quran-page">
+          ${renderSurah(info.n, id)}
+        </article>`;
+      const html = render({
+        title: `${title} | ${siteName}`,
+        description: `سورة ${info.ar} مكتوبة آية بآية مع ترجمة ${label}`,
+        canonical: siteUrl + pth, ogType: 'article', content,
+        jsonLd: {
+          '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: siteUrl + pth,
+          isPartOf: { '@type': 'WebSite', name: siteName, url: siteUrl }
+        }
+      });
+      writePage(pth, html);
+      allPages.push({ loc: siteUrl + pth, lastmod: '' });
+    }
+  }
+}
+
+function renderSurahList(langId) {
+  if (!quran.surahs) return '<p class="empty">بيانات القرآن غير متاحة.</p>';
+  const id = quran.translations?.[String(langId)] ? langId : 1;
+  const items = quran.surahs.map(s => `
+    <li><a href="/quran/${id}/${s.n}/"><span class="qg-num">${s.n}</span><span class="qg-en">${esc(s.en)}</span><span class="qg-ar" lang="ar">${esc(s.ar)}</span></a></li>`).join('');
+  return `<section class="quran-gateway quran-gateway--index" data-lang="${id}">
+    <h2 class="sora_title">The Noble Qur'an — القرآن الكريم</h2>
+    <ol class="qg-sorah-list">${items}</ol>
+  </section>`;
+}
+
+function renderSurah(surahNo, langId) {
+  if (!quran.surahs) return '<p class="empty">بيانات القرآن غير متاحة.</p>';
+  const n = Number(surahNo);
+  const info = quran.surahs[n - 1];
+  if (!info) return `<p class="empty">السورة رقم ${esc(n)} غير موجودة.</p>`;
+  const id = quran.translations?.[String(langId)] ? Number(langId) : 1;
+  const translation = quran.translations[String(id)];
+  const arVerses = quran.arabic[n - 1] || [];
+  const trVerses = translation.verses[n - 1] || [];
+  const arAudio = quran.meta?.audio?.arabic || '';
+  const enAudio = id === 1 ? (quran.meta?.audio?.english || '') : '';
+  const langCode = id === 1 ? 'en' : id === 2 ? 'fr' : 'de';
+  const rows = arVerses.map((aya, i) => {
+    const a = i + 1;
+    const arLink = arAudio ? audioLink(arAudio, n, a, 'الاستماع بالعربية') : '';
+    const trLink = enAudio ? audioLink(enAudio, n, a, 'Listen (English)') : '';
+    return `<div class="quran_gateway_by_sora" id="ayah-${n}-${a}">
+      <div class="aya_ar_by_sora" lang="ar" dir="rtl">${plain(aya)} <span class="sora_name_by_sora">${esc(info.ar)} [${a}]</span>${arLink}</div>
+      <div class="aya_en_by_sora" lang="${langCode}" dir="ltr">${plain(trVerses[i] || '')} <span class="sora_name_by_sora">${esc(info.en)} [${a}]</span>${trLink}</div>
+    </div>`;
+  }).join('');
+  return `<section class="quran-gateway quran-gateway--surah" data-surah="${n}" data-lang="${id}">
+    <header class="qg-head">
+      <h2 class="sora_title">${esc(info.en)} — ${esc(info.ar)}</h2>
+      <p class="qg-source">آيات مضبوطة بصيغة ثابتة · ${esc(translation.label)} · <a href="/quran/${id}/">كل السور</a></p>
+    </header>
+    <div class="qg-verses">${rows}</div>
+  </section>`;
+}
+
+function audioLink(base, surah, ayah, label) {
+  const file = `${String(surah).padStart(3, '0')}${String(ayah).padStart(3, '0')}.mp3`;
+  return ` <a class="qg-audio" href="${esc(`${base}/${file}`)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}">🔊</a>`;
+}
+
+function plain(s) {
+  return esc(String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
 }
 
 function generateBlogIndex() {
@@ -223,6 +342,7 @@ function cleanContent(html) {
   s = s.replace(/<!--[\s\S]*?-->/g, '');
   s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  s = renderEmbeddedWidgets(s);
   // remove blogger clear divs
   s = s.replace(/<div[^>]*style="[^"]*clear:\s*both;?[^"]*"[^>]*>\s*(?:&nbsp;|\s|<a[^>]*>\s*<\/a>)*<\/div>/gi, '');
   // convert absolute site links to relative
@@ -232,8 +352,88 @@ function cleanContent(html) {
   return s.trim();
 }
 
+function renderEmbeddedWidgets(html) {
+  let s = String(html || '');
+  s = replaceAsmaWidgets(s);
+  s = renderQuranShortcodes(s);
+  s = rewriteImages(s);
+  return s;
+}
+
+function replaceAsmaWidgets(html) {
+  if (!asma.names) return html;
+  let shown = 0;
+  return html.replace(/<a\b[^>]*class="[^"]*asma-widget-embed[^"]*"[^>]*>[\s\S]*?<\/a>\s*/gi, () => {
+    shown += 1;
+    if (shown > 1) return renderAsmaLink();
+    const color = (html.match(/data-color="(#[0-9a-f]{6})"/i) || [])[1] || '#40645c';
+    return renderAsmaWidget(color);
+  });
+}
+
+function renderAsmaWidget(color) {
+  const cards = asma.names.map((n, i) => `
+    <li class="asma-card">
+      <span class="asma-card__num">${i + 1}</span>
+      <span class="asma-card__ar" lang="ar">${plain(n.ar)}</span>
+      <span class="asma-card__en">${plain(n.en)}</span>
+      <span class="asma-card__mean">${plain(n.mean)}</span>
+    </li>`).join('');
+  return `<section class="asma-widget" style="--asma-color:${esc(color)}">
+    <header class="asma-widget__head"><h2>أسماء الله الحسنى</h2><p>The 99 Names of Allah</p></header>
+    <ol class="asma-widget__list">${cards}</ol>
+  </section>`;
+}
+
+function renderAsmaLink() {
+  const href = asma.meta?.targetPath || '/%d8%a3%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%84%d9%87-%d8%a7%d9%84%d8%ad%d8%b3%d9%86%d9%89/';
+  return `<aside class="asma-widget asma-widget--link">
+    <h2>أسماء الله الحسنى</h2>
+    <p>الأسماء التسعة والتسعون مع المعنى بالإنجليزية، مضمّنة في صفحة مستقلة سريعة.</p>
+    <a class="kb-button" href="${esc(href)}">عرض الأسماء</a>
+  </aside>`;
+}
+
+function renderQuranShortcodes(html) {
+  let s = html;
+  s = s.replace(/get_sorah\[(\d+)\s*,\s*(\d+)\]/gi, (_, n, lang) => renderSurah(n, lang));
+  s = s.replace(/get_sorah\[(\d+)\]/gi, (_, n) => renderSurah(n, 1));
+  s = s.replace(/get_all_sorah\[(\d+)\]/gi, (_, lang) => renderSurahList(lang));
+  return s;
+}
+
+function rewriteImages(html) {
+  let s = String(html || '');
+  const entries = [...imageLookup.entries()].sort((a, b) => b[0].length - a[0].length);
+  for (const [url, info] of entries) {
+    if (!info?.path) continue;
+    const altUrl = url.replace(/&/g, '&amp;');
+    for (const key of new Set([url, altUrl])) {
+      s = s.split(key).join(info.path);
+    }
+  }
+  s = s.replace(/<img\b([^>]*)>/gi, (tag, attrs) => {
+    if (/\bloading\s*=/.test(attrs)) return tag;
+    const src = (attrs.match(/\bsrc="([^"]+)"/i) || [])[1];
+    const info = src && imagePathLookup.get(src);
+    const dims = info?.width && info?.height ? ` width="${info.width}" height="${info.height}"` : '';
+    const clean = attrs.replace(/\s*\/\s*$/, '');
+    return `<img${clean}${dims} loading="lazy" decoding="async">`;
+  });
+  return s;
+}
+
 function makeDesc(item) {
-  const src = stripHtml(item.excerpt || item.content || '').replace(/\s+/g,' ').trim();
+  let src = String(item.excerpt || item.content || '');
+  src = src.replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/get_sorah\s*\[[^\]]*\]/gi, ' ')
+    .replace(/get_all_sorah\s*\[[^\]]*\]/gi, ' ')
+    .replace(/أسماء الله الحسنى Widget Loading[\s\S]*/i, ' ')
+    .replace(/!function\s*\(d[\s\S]*/i, ' ')
+    .replace(/@import\s+url[\s\S]*/i, ' ');
+  src = stripHtml(src).replace(/\s+/g,' ').trim();
   return src.slice(0, 160);
 }
 function stripHtml(s) { return String(s||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;/g,"'").replace(/&quot;/g,'"'); }
