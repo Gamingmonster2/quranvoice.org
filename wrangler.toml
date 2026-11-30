@@ -1,3 +1,6 @@
 name = "quranvoice-org"
 compatibility_date = "2026-11-26"
 pages_build_output_dir = "dist"
+
+[vars]
+SITE_NAME = "Quran Voice"

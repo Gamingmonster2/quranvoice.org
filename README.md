@@ -65,12 +65,11 @@ npx wrangler pages deploy dist --project-name quranvoice-org --branch main
 ```powershell
 npx wrangler pages secret put TELEGRAM_BOT_TOKEN --project-name quranvoice-org
 npx wrangler pages secret put TELEGRAM_CHAT_ID --project-name quranvoice-org
-npx wrangler pages secret put SITE_NAME --project-name quranvoice-org
 npx wrangler pages secret put TELEGRAM_THREAD_ID --project-name quranvoice-org
 ```
 
 - `TELEGRAM_CHAT_ID`: رقم المحادثة أو السوبرغروب، أو عدة معرّفات مفصولة بفواصل.
 - `TELEGRAM_THREAD_ID`: اختياري، لإرسال كل موقع إلى Topic داخل سوبرغروب واحد.
-- `SITE_NAME`: يظهر أعلى كل إشعار، مثلاً `Quran Voice`.
+- `SITE_NAME`: ليست سراً؛ يُضبط في `wrangler.toml` تحت `[vars]` كـ `SITE_NAME = "Quran Voice"`. إذا كانت اللوحة تسمح فقط بالأسرار لأن `wrangler.toml` يدير المتغيرات، يمكن أيضاً إضافتها بـ `npx wrangler pages secret put SITE_NAME --project-name quranvoice-org`.
 
 النماذج ثلاثة تشير جميعها إلى `/api/contact`: ملاحظة سريعة ورسالة خاصة في تذييل كل صفحة، وتعليق أسفل كل مقال. لا يوجد تسجيل، ولا تُخزَّن الرسائل الجديدة في الموقع؛ تصل إلى تيليجرام فقط ويُرَد عليها لاحقاً. التعليقات القديمة المعتمدة تُعرض ثابتاً من `data/comments.json` دون بريد أو IP.
