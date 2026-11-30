@@ -12,6 +12,7 @@ const pages = readJson('pages.json').filter(p => p.status === 'publish' && p.pos
 const redirects = readJson('redirects.json');
 const categories = readJson('categories.json');
 const enhancements = readJsonOptional('enhancements.json');
+const comments = readJsonOptional('comments.json');
 const quran = readJsonOptional('quran-gateway.json');
 const asma = readJsonOptional('asma.json');
 const imageMap = readJsonOptional('image-map.json');
@@ -52,7 +53,7 @@ fs.writeFileSync(path.join(dist, '_redirects'), redirectsLines.join('\n') + '\n'
 // Articles, images, CSS, audio and every other static asset stay free/unlimited.
 fs.writeFileSync(path.join(dist, '_routes.json'), JSON.stringify({
   version: 1,
-  include: ['/'],
+  include: ['/', '/api/*'],
   exclude: []
 }, null, 2) + '\n', 'utf8');
 
@@ -91,6 +92,7 @@ function generateContentPage(item, kind) {
     ? `<div class="meta">${enh ? '' : `<span>📅 ${dateStr}</span>`}${cats ? `<span>🏷️ ${cats}</span>` : ''}</div>`
     : '';
   const strip = enh ? articleStrip(enh, dateStr) : '';
+  const oldComments = kind === 'post' ? (comments[String(item.id)] || []) : [];
   const article = `
     ${breadcrumb}
     <article class="article${isHome ? ' page-home' : ''}">
@@ -98,11 +100,14 @@ function generateContentPage(item, kind) {
       ${isHome ? '' : `<h1>${title}</h1>`}
       ${metaLine}
       <div class="prose">${contentHtml || '<p class="empty">لا يوجد محتوى.</p>'}</div>
+      ${kind === 'post' ? commentsSection(oldComments) : ''}
+      ${kind === 'post' ? commentForm(displayTitle, canonical) : ''}
     </article>`;
   const ld = kind === 'post' ? {
     '@context':'https://schema.org', '@type':'Article', headline:displayTitle,
     description:desc, datePublished:item.date, dateModified:modifiedDate,
     mainEntityOfPage: canonical, url: canonical,
+    ...(oldComments.length ? { commentCount: oldComments.length } : {}),
     publisher:{'@type':'Organization', name:siteName}, author:{'@type':'Organization', name:siteName}
   } : {
     '@context':'https://schema.org', '@type':'WebPage', name:displayTitle, url: canonical,
@@ -112,6 +117,78 @@ function generateContentPage(item, kind) {
   const html = render({ title: `${title} | ${siteName}`, description: desc, canonical, ogType, content: article, jsonLd: ld });
   writePage(item.path, html);
   allPages.push({ loc: canonical, lastmod: (modifiedDate || '').slice(0,10) });
+}
+
+function commentForm(title, pageUrl) {
+  return `<section class="comment-form" aria-labelledby="comment-form-title">
+    <div class="comment-form__intro">
+      <span class="comment-form__icon" aria-hidden="true">💬</span>
+      <div>
+        <p class="comment-form__eyebrow">التعليقات</p>
+        <h2 id="comment-form-title">شارك تعليقك</h2>
+        <p>اكتب رأيك أو سؤالك عن المقال. يصل مباشرة إلى إدارة الموقع دون تسجيل، والرد يكون لاحقاً عند الحاجة.</p>
+      </div>
+    </div>
+    <form action="/api/contact" method="post">
+      <input type="hidden" name="kind" value="comment">
+      <input type="hidden" name="pageTitle" value="${esc(title)}">
+      <input type="hidden" name="pageUrl" value="${esc(pageUrl)}">
+      <div class="form-row">
+        <label>الاسم (اختياري)<input type="text" name="identity" maxlength="120" autocomplete="name"></label>
+        <label>البريد أو وسيلة الرد (اختياري)<input type="text" name="email" maxlength="200" autocomplete="email"></label>
+      </div>
+      <label>تعليقك<textarea name="message" rows="4" maxlength="4000" required placeholder="اكتب رأيك أو مؤيدتك أو سؤالك..."></textarea></label>
+      <div class="form-honey" aria-hidden="true"><label>اترك هذا فارغاً<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form-actions">
+        <button type="submit" class="form-submit">إرسال التعليق</button>
+        <span class="form-note">لن يظهر بريدك أو وسيلة تواصلك علناً.</span>
+      </div>
+    </form>
+  </section>`;
+}
+
+function commentsSection(comments) {
+  const items = (comments || [])
+    .map(comment => ({ ...comment, body: commentBody(comment.content) }))
+    .filter(comment => comment.body);
+  if (!items.length) return '';
+
+  const list = items.map(comment => {
+    const author = comment.author && comment.author !== 'Unknown' ? comment.author : 'زائر';
+    const date = fmtDate(comment.date);
+    return `<article class="comment" id="comment-${esc(comment.id)}">
+      <header class="comment__head">
+        <strong>${esc(author)}</strong>
+        ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ''}
+      </header>
+      <div class="comment__body">${comment.body}</div>
+    </article>`;
+  }).join('');
+
+  return `<section class="comments-list" aria-labelledby="comments-title">
+    <div class="comments-list__head">
+      <div>
+        <p class="comments-list__eyebrow">أرشيف التعليقات</p>
+        <h2 id="comments-title">التعليقات <span>${items.length}</span></h2>
+      </div>
+      <p>تعليقات الزوار السابقة على هذا المقال.</p>
+    </div>
+    <div class="comments-list__items">${list}</div>
+  </section>`;
+}
+
+function commentBody(raw) {
+  let text = String(raw || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p\s*>/gi, '\n\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ');
+  text = decodeHtmlEntities(text).replace(/\u0000/g, '').trim().slice(0, 4000);
+  if (!text) return '';
+  return text.split(/\n{2,}/).map(part => {
+    const safe = esc(part.trim()).replace(/\n/g, '<br>');
+    return safe ? `<p>${safe}</p>` : '';
+  }).join('');
 }
 
 function articleStrip(enh, publishedDate) {

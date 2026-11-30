@@ -5,10 +5,12 @@
 ## المحتويات
 
 - `scripts/extract-wxr.mjs` — استخراج WXR/XML إلى JSON.
+- `scripts/extract-comments.mjs` — استخراج التعليقات المعتمدة القديمة إلى `data/comments.json`.
 - `scripts/download-images.mjs` — تنزيل مرفقات wp-content/uploads.
 - `scripts/build.mjs` — توليد HTML ثابت، sitemap، redirects، وخريطة تحويلات Function.
 - `scripts/enhance-articles.mjs` — تحسين أقدم 50 مقالة: عناوين وأوصاف، تضمينات يوتيوب/قرآن تي في متجاوبة، وشريط معلومات المقالة.
 - `data/enhancements.json` — طبقة التحسين التي يقرأها `build.mjs` قبل توليد الصفحات.
+- `data/comments.json` — التعليقات المعتمدة القديمة، تُعرض ثابتاً تحت المقالات دون بريد أو IP.
 - `scripts/fetch-quran-gateway.mjs` — تحويل بيانات إضافة Quran Gateway المؤرشفة إلى `data/quran-gateway.json` دون تثبيت الإضافة المغلقة.
 - `scripts/extract-asma.mjs` — استخراج أسماء الله الحسنى من كود الويدجت المضمن إلى `data/asma.json`.
 - `scripts/optimize-images.py` — تنزيل صور المقالات الخارجية، وإنشاء نسخ WebP محسّنة محلياً، وكتابة `data/image-map.json`.
@@ -18,7 +20,8 @@
 - `assets/css/style.css` — نظام التصميم: palette Kadence، خطوط Tajawal/Amiri، صفوف عريضة، ومكوّنات مشتركة.
 - `assets/` — CSS/JS.
 - `functions/index.js` — تحويل روابط `?p=` و`?page_id=` القديمة على الجذر فقط، حتى لا تستهلك بقية الصفحات والصور حصة Workers اليومية.
-- `dist/_routes.json` — يقيّد استدعاء Functions على `/` فقط؛ كل المسارات الأخرى ملفات ثابتة مجانية غير محدودة الطلبات.
+- `functions/api/contact.js` — إرسال الملاحظات والرسائل والتعليقات إلى بوت تيليجرام واحد عبر `/api/contact`.
+- `dist/_routes.json` — يقيّد استدعاء Functions على `/` و`/api/*` فقط؛ كل المسارات الأخرى ملفات ثابتة مجانية غير محدودة الطلبات.
 - `data/` — البيانات المستخرجة.
 - `dist/` — ناتج البناء الجاهز للنشر.
 
@@ -27,6 +30,7 @@
 ```bash
 npm install
 node scripts/extract-wxr.mjs "C:\path\to\export.xml"
+node scripts/extract-comments.mjs "C:\path\to\export.xml"
 node scripts/download-images.mjs
 node scripts/enhance-articles.mjs
 node scripts/fetch-quran-gateway.mjs
@@ -53,3 +57,20 @@ npx wrangler pages deploy dist --project-name quranvoice-org --branch main
 ```
 
 > لا تغيّر DNS أو النطاق الحقيقي قبل مراجعة النسخة التجريبية والموافقة الصريحة.
+
+## إعداد بوت تيليجرام الموحّد
+
+البوت واحد لكل المواقع؛ يختلف لكل موقع اسمه ووجهة الاستلام فقط. أضف الأسرار في Cloudflare Pages (لا تكتب التوكن في الملفات أو المحادثة):
+
+```powershell
+npx wrangler pages secret put TELEGRAM_BOT_TOKEN --project-name quranvoice-org
+npx wrangler pages secret put TELEGRAM_CHAT_ID --project-name quranvoice-org
+npx wrangler pages secret put SITE_NAME --project-name quranvoice-org
+npx wrangler pages secret put TELEGRAM_THREAD_ID --project-name quranvoice-org
+```
+
+- `TELEGRAM_CHAT_ID`: رقم المحادثة أو السوبرغروب، أو عدة معرّفات مفصولة بفواصل.
+- `TELEGRAM_THREAD_ID`: اختياري، لإرسال كل موقع إلى Topic داخل سوبرغروب واحد.
+- `SITE_NAME`: يظهر أعلى كل إشعار، مثلاً `Quran Voice`.
+
+النماذج ثلاثة تشير جميعها إلى `/api/contact`: ملاحظة سريعة ورسالة خاصة في تذييل كل صفحة، وتعليق أسفل كل مقال. لا يوجد تسجيل، ولا تُخزَّن الرسائل الجديدة في الموقع؛ تصل إلى تيليجرام فقط ويُرَد عليها لاحقاً. التعليقات القديمة المعتمدة تُعرض ثابتاً من `data/comments.json` دون بريد أو IP.

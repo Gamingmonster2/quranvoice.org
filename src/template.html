@@ -36,6 +36,7 @@
         <a href="/blog/">المدونة</a>
         <a href="/%d9%85%d9%86-%d9%86%d8%ad%d9%86/">من نحن</a>
         <a href="/%d8%b3%d9%8a%d8%a7%d8%b3%d8%a9-%d8%a7%d9%84%d8%ae%d8%b5%d9%88%d8%b5%d9%8a%d8%a9/">الخصوصية</a>
+        <a href="#site-contact">تواصل</a>
       </nav>
     </div>
   </header>
@@ -44,6 +45,54 @@
     <div class="container footer-inner">
       <p>© {{YEAR}} {{SITE_NAME}}. جميع الحقوق محفوظة.</p>
       <p class="muted">محتوى قرآني وإسلامي - تم نقله إلى بنية ثابتة سريعة. الآيات من بيانات Quran Gateway (EDC) بصيغة ثابتة.</p>
+    </div>
+    <div class="container footer-contact" id="site-contact" aria-labelledby="site-contact-title">
+      <div class="footer-contact__head">
+        <p class="footer-contact__eyebrow">تواصل مباشر</p>
+        <h2 id="site-contact-title">ملاحظة سريعة أو رسالة خاصة</h2>
+        <p>بدون تسجيل. تصل رسالتك إلى إدارة الموقع، والرد يكون لاحقاً عند الحاجة.</p>
+      </div>
+      <div class="footer-forms">
+        <section class="footer-panel footer-panel--feedback" aria-labelledby="footer-feedback-title">
+          <div class="footer-panel__head">
+            <span class="footer-panel__icon" aria-hidden="true">✉️</span>
+            <div>
+              <h3 id="footer-feedback-title">ملاحظة سريعة</h3>
+              <p>أخبرنا برأيك في الصفحة أو الموقع.</p>
+            </div>
+          </div>
+          <form action="/api/contact" method="post">
+            <input type="hidden" name="kind" value="feedback">
+            <input type="hidden" name="pageTitle" value="{{TITLE}}">
+            <input type="hidden" name="pageUrl" value="{{CANONICAL}}">
+            <label>اكتب ما تريد<textarea name="message" rows="3" maxlength="4000" required placeholder="ملاحظتك تصل إلى إدارة الموقع مباشرة..."></textarea></label>
+            <div class="form-honey" aria-hidden="true"><label>اترك هذا فارغاً<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button type="submit" class="form-submit">إرسال الملاحظة</button>
+          </form>
+        </section>
+        <section class="footer-panel footer-panel--contact" aria-labelledby="footer-contact-form-title">
+          <div class="footer-panel__head">
+            <span class="footer-panel__icon" aria-hidden="true">📨</span>
+            <div>
+              <h3 id="footer-contact-form-title">رسالة خاصة</h3>
+              <p>اترك وسيلة رد وسأعود إليك لاحقاً.</p>
+            </div>
+          </div>
+          <form action="/api/contact" method="post">
+            <input type="hidden" name="kind" value="contact">
+            <input type="hidden" name="pageTitle" value="{{TITLE}}">
+            <input type="hidden" name="pageUrl" value="{{CANONICAL}}">
+            <div class="form-row">
+              <label>الاسم (اختياري)<input type="text" name="identity" maxlength="120" autocomplete="name"></label>
+              <label>البريد الإلكتروني (اختياري)<input type="email" name="email" maxlength="200" autocomplete="email"></label>
+            </div>
+            <label>وسيلة تواصل أخرى (اختياري)<input type="text" name="phone" maxlength="80" autocomplete="tel"></label>
+            <label>الرسالة<textarea name="message" rows="3" maxlength="4000" required placeholder="اكتب رسالتك وسأرد عليها لاحقاً..."></textarea></label>
+            <div class="form-honey" aria-hidden="true"><label>اترك هذا فارغاً<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button type="submit" class="form-submit">إرسال الرسالة</button>
+          </form>
+        </section>
+      </div>
     </div>
   </footer>
   <script src="/assets/js/enhancements.js" defer></script>
