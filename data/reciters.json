@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "folder": "Alafasy_128kbps",
+    "ar": "مشاري العفاسي",
+    "en": "Mishary Alafasy",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Alafasy_128kbps"
+  },
+  {
+    "id": 2,
+    "folder": "Abdul_Basit_Murattal_192kbps",
+    "ar": "عبد الباسط عبد الصمد (مرتل)",
+    "en": "Abdul Basit Murattal",
+    "bitrate": 192,
+    "base": "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps"
+  },
+  {
+    "id": 3,
+    "folder": "Abdul_Basit_Mujawwad_128kbps",
+    "ar": "عبد الباسط عبد الصمد (مجود)",
+    "en": "Abdul Basit Mujawwad",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps"
+  },
+  {
+    "id": 4,
+    "folder": "Husary_128kbps",
+    "ar": "محمود خليل الحصري",
+    "en": "Mahmoud Al-Husary",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Husary_128kbps"
+  },
+  {
+    "id": 5,
+    "folder": "Minshawy_Murattal_128kbps",
+    "ar": "محمد صديق المنشاوي (مرتل)",
+    "en": "Minshawy Murattal",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Minshawy_Murattal_128kbps"
+  },
+  {
+    "id": 6,
+    "folder": "Minshawy_Mujawwad_192kbps",
+    "ar": "محمد صديق المنشاوي (مجود)",
+    "en": "Minshawy Mujawwad",
+    "bitrate": 192,
+    "base": "https://everyayah.com/data/Minshawy_Mujawwad_192kbps"
+  },
+  {
+    "id": 7,
+    "folder": "MaherAlMuaiqly128kbps",
+    "ar": "ماهر المعيقلي",
+    "en": "Maher Al-Muaiqly",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/MaherAlMuaiqly128kbps"
+  },
+  {
+    "id": 8,
+    "folder": "Abdurrahmaan_As-Sudais_192kbps",
+    "ar": "عبد الرحمن السديس",
+    "en": "Abdurrahman As-Sudais",
+    "bitrate": 192,
+    "base": "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps"
+  },
+  {
+    "id": 9,
+    "folder": "Saood_ash-Shuraym_128kbps",
+    "ar": "سعود الشريم",
+    "en": "Saud Ash-Shuraym",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Saood_ash-Shuraym_128kbps"
+  },
+  {
+    "id": 10,
+    "folder": "Ghamadi_40kbps",
+    "ar": "سعد الغامدي",
+    "en": "Saad Al-Ghamdi",
+    "bitrate": 40,
+    "base": "https://everyayah.com/data/Ghamadi_40kbps"
+  },
+  {
+    "id": 11,
+    "folder": "Yasser_Ad-Dussary_128kbps",
+    "ar": "ياسر الدوسري",
+    "en": "Yasser Ad-Dussary",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Yasser_Ad-Dussary_128kbps"
+  },
+  {
+    "id": 12,
+    "folder": "ahmed_ibn_ali_al_ajamy_128kbps",
+    "ar": "أحمد العجمي",
+    "en": "Ahmed Al-Ajamy",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/ahmed_ibn_ali_al_ajamy_128kbps"
+  },
+  {
+    "id": 13,
+    "folder": "Abu_Bakr_Ash-Shaatree_128kbps",
+    "ar": "أبو بكر الشاطري",
+    "en": "Abu Bakr Ash-Shaatree",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Abu_Bakr_Ash-Shaatree_128kbps"
+  },
+  {
+    "id": 14,
+    "folder": "Hudhaify_128kbps",
+    "ar": "علي الحذيفي",
+    "en": "Ali Al-Hudhaify",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Hudhaify_128kbps"
+  },
+  {
+    "id": 15,
+    "folder": "Abdullah_Basfar_192kbps",
+    "ar": "عبد الله بصفر",
+    "en": "Abdullah Basfar",
+    "bitrate": 192,
+    "base": "https://everyayah.com/data/Abdullah_Basfar_192kbps"
+  },
+  {
+    "id": 16,
+    "folder": "Fares_Abbad_64kbps",
+    "ar": "فارس عباد",
+    "en": "Fares Abbad",
+    "bitrate": 64,
+    "base": "https://everyayah.com/data/Fares_Abbad_64kbps"
+  },
+  {
+    "id": 17,
+    "folder": "Mustafa_Ismail_48kbps",
+    "ar": "مصطفى إسماعيل",
+    "en": "Mustafa Ismail",
+    "bitrate": 48,
+    "base": "https://everyayah.com/data/Mustafa_Ismail_48kbps"
+  },
+  {
+    "id": 18,
+    "folder": "Muhammad_Ayyoub_128kbps",
+    "ar": "محمد أيوب",
+    "en": "Muhammad Ayyoub",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Muhammad_Ayyoub_128kbps"
+  },
+  {
+    "id": 19,
+    "folder": "Nasser_Alqatami_128kbps",
+    "ar": "ناصر القطامي",
+    "en": "Nasser Al-Qatami",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Nasser_Alqatami_128kbps"
+  },
+  {
+    "id": 20,
+    "folder": "Abdullaah_3awwaad_Al-Juhaynee_128kbps",
+    "ar": "عبد الله الجهني",
+    "en": "Abdullah Al-Juhaynee",
+    "bitrate": 128,
+    "base": "https://everyayah.com/data/Abdullaah_3awwaad_Al-Juhaynee_128kbps"
+  }
+]

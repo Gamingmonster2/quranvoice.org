@@ -18,6 +18,17 @@ const asma = readJsonOptional('asma.json');
 const imageMap = readJsonOptional('image-map.json');
 const imageLookup = new Map(Object.entries(imageMap));
 const imagePathLookup = new Map([...imageLookup.values()].filter(x => x?.path && x?.width && x?.height).map(x => [x.path, x]));
+const reciters = Array.isArray(readJsonOptional('reciters.json')) ? readJsonOptional('reciters.json') : [];
+const attachments = readJsonOptional('attachments.json');
+const attachmentsByParent = new Map();
+if (Array.isArray(attachments)) {
+  for (const attachment of attachments) {
+    if (!attachment?.parent) continue;
+    const key = String(attachment.parent);
+    if (!attachmentsByParent.has(key)) attachmentsByParent.set(key, []);
+    attachmentsByParent.get(key).push(attachment);
+  }
+}
 let asmaInstance = 0;
 
 posts.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
@@ -75,16 +86,21 @@ console.log(`Built ${allPages.length} URLs, posts=${posts.length}, pages=${pages
 
 function generateContentPage(item, kind) {
   const enh = kind === 'post' ? (enhancements[String(item.id)] || null) : null;
-  const displayTitle = enh?.title || item.title || siteName;
+  const isBuilder = kind === 'page' && (String(item.id) === '7416' || item.path === '/أسماء-الله-الحسنى-api/');
+  const isReciterHub = kind === 'page' && (String(item.id) === '7342' || item.path === '/الأصوات-القرآنية/');
+  const displayTitle = isBuilder ? 'منشئ ودجت أسماء الله الحسنى' : (enh?.title || item.title || siteName);
   const title = esc(displayTitle);
-  const desc = enh?.description || makeDesc(item);
+  const desc = isBuilder
+    ? 'أنشئ ودجت أسماء الله الحسنى وخصص اللون والخط وطريقة العرض، مع معاينة حية وكود تضمين جاهز.'
+    : (enh?.description || makeDesc(item));
   const canonical = siteUrl + item.path;
   const ogType = kind === 'post' ? 'article' : 'website';
-  const contentHtml = cleanContent(enh?.content || item.content || '');
+  const contentHtml = isBuilder ? renderAsmaBuilder() : isReciterHub ? renderReciterHub() : cleanContent(enh?.content || item.content || '');
   const dateStr = fmtDate(item.date);
   const modifiedDate = enh?.dateModified || item.modified || item.date;
   const cats = (item.categories || []).map(c => `<a href="/category/${catSlug(c)}/">${esc(c.name)}</a>`).join('، ');
   const isHome = kind === 'page' && item.path === '/';
+  const hideTitle = isBuilder || isReciterHub;
   const breadcrumb = kind === 'post'
     ? `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <a href="/blog/">المدونة</a> / <span>${esc(displayTitle)}</span></nav>`
     : isHome ? '' : `<nav class="breadcrumbs"><a href="/">الرئيسية</a> / <span>${esc(displayTitle)}</span></nav>`;
@@ -95,9 +111,9 @@ function generateContentPage(item, kind) {
   const oldComments = kind === 'post' ? (comments[String(item.id)] || []) : [];
   const article = `
     ${breadcrumb}
-    <article class="article${isHome ? ' page-home' : ''}">
+    <article class="article${isHome ? ' page-home' : ''}${isBuilder ? ' page-builder' : ''}${isReciterHub ? ' page-reciter-hub' : ''}">
       ${strip}
-      ${isHome ? '' : `<h1>${title}</h1>`}
+      ${isHome || hideTitle ? '' : `<h1>${title}</h1>`}
       ${metaLine}
       <div class="prose">${contentHtml || '<p class="empty">لا يوجد محتوى.</p>'}</div>
       ${kind === 'post' ? commentsSection(oldComments) : ''}
@@ -285,19 +301,25 @@ function renderSurah(surahNo, langId) {
   const translation = quran.translations[String(id)];
   const arVerses = quran.arabic[n - 1] || [];
   const trVerses = translation.verses[n - 1] || [];
-  const arAudio = quran.meta?.audio?.arabic || '';
   const enAudio = id === 1 ? (quran.meta?.audio?.english || '') : '';
   const langCode = id === 1 ? 'en' : id === 2 ? 'fr' : 'de';
   const rows = arVerses.map((aya, i) => {
     const a = i + 1;
-    const arLink = arAudio ? audioLink(arAudio, n, a, 'الاستماع بالعربية') : '';
+    const arLink = arabicAudioLink(n, a);
     const trLink = enAudio ? audioLink(enAudio, n, a, 'Listen (English)') : '';
     return `<div class="quran_gateway_by_sora" id="ayah-${n}-${a}">
       <div class="aya_ar_by_sora" lang="ar" dir="rtl">${plain(aya)} <span class="sora_name_by_sora">${esc(info.ar)} [${a}]</span>${arLink}</div>
       <div class="aya_en_by_sora" lang="${langCode}" dir="ltr">${plain(trVerses[i] || '')} <span class="sora_name_by_sora">${esc(info.en)} [${a}]</span>${trLink}</div>
     </div>`;
   }).join('');
+  const reciterOptions = reciters.length
+    ? reciters.map((r, i) => `<option value="${esc(r.base)}"${i === 0 ? ' selected' : ''}>${esc(r.ar)}</option>`).join('')
+    : '<option value="https://everyayah.com/data/Alafasy_128kbps" selected>مشاري العفاسي</option>';
   const player = `<div class="qg-player-bar">
+    <label class="qg-reciter">
+      <span>القارئ</span>
+      <select data-qg-reciter aria-label="اختيار القارئ">${reciterOptions}</select>
+    </label>
     <audio class="qg-player" controls preload="none" aria-label="مشغّل التلاوة"></audio>
     <span class="qg-player__label" aria-live="polite">اضغط على 🔊 عند أي آية للاستماع هنا داخل الموقع</span>
   </div>`;
@@ -311,10 +333,17 @@ function renderSurah(surahNo, langId) {
   </section>`;
 }
 
+function arabicAudioLink(surah, ayah) {
+  const file = `${String(surah).padStart(3, '0')}${String(ayah).padStart(3, '0')}.mp3`;
+  const base = reciters[0]?.base || 'https://everyayah.com/data/Alafasy_128kbps';
+  const src = `${base}/${file}`;
+  return ` <a class="qg-audio qg-audio--ar" href="${esc(src)}" data-src="${esc(src)}" data-file="${esc(file)}" data-label="الاستماع بالعربية" aria-label="الاستماع بالعربية" title="الاستماع بالعربية داخل الموقع"><span aria-hidden="true">🔊</span><span class="sr-only">الاستماع بالعربية</span></a>`;
+}
+
 function audioLink(base, surah, ayah, label) {
   const file = `${String(surah).padStart(3, '0')}${String(ayah).padStart(3, '0')}.mp3`;
   const src = `${base}/${file}`;
-  return ` <a class="qg-audio" href="${esc(src)}" data-src="${esc(src)}" data-label="${esc(label)}" aria-label="${esc(label)}" title="${esc(label)} — استماع داخل الموقع"><span aria-hidden="true">🔊</span><span class="sr-only">${esc(label)}</span></a>`;
+  return ` <a class="qg-audio qg-audio--tr" href="${esc(src)}" data-src="${esc(src)}" data-file="${esc(file)}" data-label="${esc(label)}" aria-label="${esc(label)}" title="${esc(label)} — استماع داخل الموقع"><span aria-hidden="true">🔊</span><span class="sr-only">${esc(label)}</span></a>`;
 }
 
 function plain(s) {
@@ -390,7 +419,31 @@ function card(p) {
   const enh = enhancements[String(p.id)] || null;
   const cardTitle = enh?.title || p.title;
   const desc = enh?.description || makeDesc(p);
-  return `<article class="card"><h3><a href="${p.path}">${esc(cardTitle)}</a></h3><div class="meta"><span>${fmtDate(p.date)}</span></div><p>${esc(desc)}</p></article>`;
+  const thumb = thumbFor(p);
+  const media = thumb
+    ? `<a class="card__thumb" href="${p.path}" tabindex="-1" aria-hidden="true"><img src="${esc(thumb.path)}" alt="" width="${thumb.width || 640}" height="${thumb.height || 360}" loading="lazy" decoding="async"></a>`
+    : `<span class="card__thumb card__thumb--fallback" aria-hidden="true"><span>📖</span></span>`;
+  return `<article class="card card--media">${media}<div class="card__body"><h3><a href="${p.path}">${esc(cardTitle)}</a></h3><div class="meta"><span>${fmtDate(p.date)}</span></div><p>${esc(desc)}</p></div></article>`;
+}
+
+function thumbFor(item) {
+  const enh = enhancements[String(item.id)] || null;
+  const source = enh?.content || item.content || '';
+  const match = source.match(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
+  const raw = match ? (match[1] || match[2] || match[3]) : '';
+  const fromContent = raw && imageTarget(decodeHtmlEntities(raw));
+  if (fromContent) return imageInfoFor(fromContent);
+
+  for (const attachment of attachmentsByParent.get(String(item.id)) || []) {
+    const fromAttachment = attachment?.url && imageTarget(decodeHtmlEntities(attachment.url));
+    if (fromAttachment) return imageInfoFor(fromAttachment);
+  }
+  return null;
+}
+
+function imageInfoFor(imagePath) {
+  const info = imagePathLookup.get(imagePath);
+  return info ? { path: imagePath, width: info.width, height: info.height } : { path: imagePath, width: 0, height: 0 };
 }
 
 function paginate(current, total, href) {
@@ -421,6 +474,10 @@ function render({ title, description, canonical, ogType, content, jsonLd }) {
 
 function cleanContent(html) {
   let s = String(html || '');
+  // The homepage embedded the entire builder as a nested HTML document. It
+  // must be replaced before editor comments are stripped, because the wrapper
+  // is marked by WordPress comments.
+  s = replaceEmbeddedBuilderDocs(s);
   // Editor-only comments and embedded widget CSS/JS must not leak into the
   // static theme or override the global Kadence-style design tokens.
   s = s.replace(/<!--[\s\S]*?-->/g, '');
@@ -440,8 +497,28 @@ function renderEmbeddedWidgets(html) {
   let s = String(html || '');
   s = replaceAsmaWidgets(s);
   s = renderQuranShortcodes(s);
+  s = renderReciterWidgets(s);
   s = rewriteImages(s);
   return s;
+}
+
+function replaceEmbeddedBuilderDocs(html) {
+  // The homepage used to embed the whole widget builder as a nested HTML
+  // document. Scripts and styles are stripped for security, so the shell is
+  // useless there; replace it with a clear link to the working builder.
+  return html.replace(/<!--\s*wp:html\s*-->\s*<!DOCTYPE html>\s*<html\b[^>]*lang="ar"[\s\S]*?<\/html>\s*<!--\s*\/wp:html\s*-->/i, renderBuilderCta());
+}
+
+function renderBuilderCta() {
+  return `<section class="builder-cta">
+    <div class="builder-cta__icon" aria-hidden="true">🎛️</div>
+    <div class="builder-cta__body">
+      <span class="builder-cta__eyebrow">منشئ الودجت</span>
+      <h2>اصنع ودجت أسماء الله الحسنى بلونك المفضل</h2>
+      <p>خصص اللون والخط وطريقة العرض، عاين النتيجة مباشرة، ثم انسخ كود التضمين لموقعك.</p>
+    </div>
+    <a class="kb-button" href="/أسماء-الله-الحسنى-api/">افتح منشئ الودجت</a>
+  </section>`;
 }
 
 function replaceAsmaWidgets(html) {
@@ -523,7 +600,10 @@ function renderAsmaWidget(color) {
     <div class="asma-status" aria-live="polite">عرض <strong data-asma-count>${names.length}</strong> من ${names.length} اسمًا</div>
     <ol class="asma-app__list" data-asma-list>${cards}</ol>
     <p class="asma-app__empty" data-asma-empty hidden>لا توجد أسماء مطابقة. جرّب كلمة أخرى.</p>
-    <footer class="asma-app__foot">الأسماء الكاملة مضمّنة في الصفحة وتعمل بدون JavaScript؛ الأدوات أعلاه تُحسّن العرض فقط.</footer>
+    <footer class="asma-app__foot">
+      <span>الأسماء الكاملة مضمّنة في الصفحة وتعمل بدون JavaScript؛ الأدوات أعلاه تُحسّن العرض فقط.</span>
+      <a class="asma-app__builder-link" href="/أسماء-الله-الحسنى-api/">تخصيص المظهر ونسخ كود التضمين ↗</a>
+    </footer>
   </section>`;
 }
 
@@ -536,12 +616,225 @@ function renderAsmaLink() {
   </aside>`;
 }
 
+function renderAsmaBuilder() {
+  const names = asma.names || [];
+  const targetPath = asma.meta?.targetPath || '/%d8%a3%d8%b3%d9%85%d8%a7%d8%a1-%d8%a7%d9%84%d9%84%d9%87-%d8%a7%d9%84%d8%ad%d8%b3%d9%86%d9%89/';
+  const embedUrl = siteUrl + targetPath;
+  const swatches = ['#0f766e', '#1d4ed8', '#d97706', '#be123c', '#7c3aed', '#047857', '#b45309', '#1e293b'];
+  const items = names.map((n, i) => `<li class="builder-name" data-builder-name>
+      <span class="builder-name__num" aria-hidden="true">${i + 1}</span>
+      <span class="builder-name__ar" lang="ar" dir="rtl">${plain(n.ar)}</span>
+      <span class="builder-name__en" lang="en" dir="ltr">${plain(n.en)}</span>
+      <span class="builder-name__mean" lang="en" dir="ltr">${plain(n.mean)}</span>
+    </li>`).join('');
+  const swatchButtons = swatches.map((color, i) => `<button type="button" class="builder-swatch${i === 0 ? ' is-active' : ''}" data-builder-swatch="${color}" style="--swatch:${color}" aria-label="اللون ${color}" aria-pressed="${i === 0}"></button>`).join('');
+  return `<section class="builder" data-builder data-builder-embed-url="${esc(embedUrl)}">
+    <header class="builder__hero">
+      <div>
+        <span class="builder__eyebrow">أسماء الله الحسنى API · v1.1</span>
+        <h2>منشئ ودجت أسماء الله الحسنى</h2>
+        <p>خصص اللون والخط وطريقة العرض، شاهد النتيجة فوراً، ثم انسخ كود التضمين لموقعك على Blogger أو WordPress.</p>
+      </div>
+      <div class="builder__hero-badge" aria-hidden="true"><strong>99</strong><span>اسمًا</span></div>
+    </header>
+
+    <div class="builder__workspace">
+      <aside class="builder__panel" aria-label="تخصيص المظهر">
+        <button type="button" class="builder__panel-toggle" data-builder-toggle aria-expanded="true" aria-controls="builder-controls">
+          <span><span aria-hidden="true">⚙️</span> تخصيص المظهر</span>
+          <span class="builder__chevron" aria-hidden="true">⌃</span>
+        </button>
+        <div class="builder__controls" id="builder-controls" data-builder-controls>
+          <fieldset class="builder-field">
+            <legend>اللون الأساسي</legend>
+            <div class="builder-swatches">${swatchButtons}
+              <label class="builder-swatch builder-swatch--custom" title="اختر أي لون">
+                <input type="color" value="#0f766e" data-builder-color aria-label="لون مخصص">
+                <span aria-hidden="true">+</span>
+              </label>
+            </div>
+            <p class="builder-field__hint">اختر لوناً جاهزاً أو اضغط <strong>+</strong> لاختيار أي لون تريده.</p>
+          </fieldset>
+
+          <fieldset class="builder-field">
+            <legend>طريقة العرض</legend>
+            <div class="builder-segment" role="group" aria-label="طريقة العرض">
+              <button type="button" class="is-active" data-builder-layout="grid" aria-pressed="true">شبكة</button>
+              <button type="button" data-builder-layout="list" aria-pressed="false">قائمة</button>
+            </div>
+          </fieldset>
+
+          <label class="builder-field">
+            <span class="builder-field__label">الخط</span>
+            <select data-builder-font>
+              <option value="amiri" selected>أميري — Amiri</option>
+              <option value="naskh">نسخ — Noto Naskh</option>
+              <option value="scheherazade">الشرح — Scheherazade</option>
+              <option value="ruqaa">رقعة — Aref Ruqaa</option>
+              <option value="tajawal">طجوال — Tajawal</option>
+              <option value="cairo">القاهرة — Cairo</option>
+            </select>
+          </label>
+
+          <label class="builder-field">
+            <span class="builder-field__label">حجم الخط <output data-builder-size-output>100</output>%</span>
+            <input type="range" min="80" max="150" step="5" value="100" data-builder-size>
+          </label>
+
+          <label class="builder-toggle">
+            <input type="checkbox" data-builder-trans checked>
+            <span>إظهار الترجمة (English)</span>
+          </label>
+          <label class="builder-toggle">
+            <input type="checkbox" data-builder-mean checked>
+            <span>إظهار المعنى</span>
+          </label>
+
+          <button type="button" class="builder-generate" data-builder-generate>توليد كود التضمين</button>
+        </div>
+      </aside>
+
+      <div class="builder__preview-wrap">
+        <div class="builder__preview-head">
+          <h3>معاينة حية <span>Live Preview</span></h3>
+          <span class="builder__preview-note">تتغير مباشرة مع كل خيار</span>
+        </div>
+        <div class="builder__preview" data-builder-preview data-layout="grid" style="--builder-color:#0f766e;--builder-size:1">
+          <div class="builder__preview-heading">
+            <strong>أسماء الله الحسنى</strong>
+            <span>The 99 Names of Allah</span>
+          </div>
+          <ol class="builder__names" data-builder-list>${items}</ol>
+        </div>
+      </div>
+    </div>
+
+    <section class="builder__code" data-builder-code hidden aria-labelledby="builder-code-title">
+      <div class="builder__code-head">
+        <div>
+          <h3 id="builder-code-title">كود التضمين</h3>
+          <p>انسخ الكود التالي وضعه في موقعك (Blogger أو WordPress). يعمل بدون أي مكتبات خارجية.</p>
+        </div>
+        <button type="button" class="builder__code-close" data-builder-close aria-label="إغلاق">✕</button>
+      </div>
+      <textarea class="builder__code-area" data-builder-output readonly rows="5" aria-label="كود التضمين"></textarea>
+      <div class="builder__code-actions">
+        <button type="button" class="builder-generate" data-builder-copy>نسخ الكود</button>
+        <span class="builder__copy-status" data-builder-copy-status aria-live="polite"></span>
+      </div>
+    </section>
+  </section>`;
+}
+
+function renderReciterHub() {
+  if (!reciters.length) return '<p class="empty">قائمة القراء غير متاحة حالياً.</p>';
+  const cards = reciters.map(r => {
+    const src = `${r.base}/001001.mp3`;
+    const initial = (r.ar || r.en || '?').trim().charAt(0);
+    return `<article class="reciter-hub-card">
+      <span class="reciter-hub-card__avatar" aria-hidden="true">${esc(initial)}</span>
+      <div class="reciter-hub-card__info">
+        <h3>${esc(r.ar)}</h3>
+        <p>${esc(r.en)} · ${esc(String(r.bitrate))} kbps</p>
+      </div>
+      <div class="reciter-hub-card__actions">
+        <button type="button" class="reciter-hub-card__play" data-hub-play data-src="${esc(src)}" data-name="${esc(r.ar)}">▶ استمع للفاتحة</button>
+        <a class="reciter-hub-card__download" href="${esc(src)}" download rel="noopener">تحميل</a>
+      </div>
+    </article>`;
+  }).join('');
+  return `<section class="reciter-hub" data-reciter-hub>
+    <div class="reciter-hub__head">
+      <div>
+        <span class="reciter-hub__eyebrow">أصوات قرآنية</span>
+        <h2>اختر القارئ واستمع</h2>
+        <p>${reciters.length} قارئاً. اضغط زر الاستماع لتشغيل سورة الفاتحة، أو حمّل التلاوة مباشرة.</p>
+      </div>
+      <span class="reciter-hub__badge"><strong>${reciters.length}</strong><span>قارئاً</span></span>
+    </div>
+    <div class="reciter-hub__player-bar">
+      <audio class="reciter-hub__player" data-hub-player controls preload="none" aria-label="مشغل أصوات القراء"></audio>
+      <span class="reciter-hub__now" data-hub-now>اختر قارئاً لبدء الاستماع</span>
+    </div>
+    <div class="reciter-hub__grid">${cards}</div>
+  </section>`;
+}
+
 function renderQuranShortcodes(html) {
   let s = html;
   s = s.replace(/get_sorah\[(\d+)\s*,\s*(\d+)\]/gi, (_, n, lang) => renderSurah(n, lang));
   s = s.replace(/get_sorah\[(\d+)\]/gi, (_, n) => renderSurah(n, 1));
   s = s.replace(/get_all_sorah\[(\d+)\]/gi, (_, lang) => renderSurahList(lang));
+  s = s.replace(/\[quran_reciters\]/gi, () => renderReciterHub());
   return s;
+}
+
+function renderReciterWidgets(html) {
+  let s = String(html || '');
+  const selectPattern = /(?:<form\b[^>]*>\s*)?<select\b[^>]*\bid\s*=\s*["']?reciter_ayates[^>]*>([\s\S]*?)<\/select>\s*(?:<\/form>)?/gi;
+  if (!selectPattern.test(s)) return s;
+
+  // The legacy scripts that used to wire these dropdowns were stripped with
+  // the rest of the inline JavaScript. Remove their old players and labels;
+  // the static widget below replaces them with one dependable player.
+  s = s.replace(/<audio\b[^>]*\bid\s*=\s*["']?(?:player|audio-player|audio-player-s\d+)["']?[^>]*>[\s\S]*?<\/audio>/gi, '');
+  s = s.replace(/<div\b[^>]*\bid\s*=\s*["']?current-reciter-name[^>]*>[\s\S]*?<\/div>/gi, '');
+  s = s.replace(/<a\b[^>]*\bid\s*=\s*["']?download-link[^>]*>[\s\S]*?<\/a>/gi, '');
+
+  let output = '';
+  let lastIndex = 0;
+  let index = 0;
+  let match;
+  const pattern = /(?:<form\b[^>]*>\s*)?<select\b[^>]*\bid\s*=\s*["']?reciter_ayates[^>]*>([\s\S]*?)<\/select>\s*(?:<\/form>)?/gi;
+  while ((match = pattern.exec(s))) {
+    const options = parseReciterOptions(match[1]);
+    if (options.length < 2) continue;
+    const selected = options.find(option => option.selected) || options[0];
+    output += s.slice(lastIndex, match.index);
+    output += renderReciterWidget(options, selected, index++);
+    lastIndex = pattern.lastIndex;
+  }
+  output += s.slice(lastIndex);
+  return output || s;
+}
+
+function parseReciterOptions(inner) {
+  const options = [];
+  const optionPattern = /<option\b([^>]*)>([\s\S]*?)<\/option>/gi;
+  let match;
+  while ((match = optionPattern.exec(inner))) {
+    const attrs = match[1] || '';
+    const valueMatch = attrs.match(/\bvalue\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const rawValue = valueMatch ? (valueMatch[1] ?? valueMatch[2] ?? valueMatch[3]) : '';
+    const value = decodeHtmlEntities(rawValue).trim();
+    const label = decodeHtmlEntities(stripHtml(match[2])).replace(/\s+/g, ' ').trim();
+    if (!value || !label || !/^https?:\/\//i.test(value)) continue;
+    options.push({ value, label, selected: /\bselected\b/i.test(attrs) });
+  }
+  return options;
+}
+
+function renderReciterWidget(options, selected, index) {
+  const list = options.map(option => `<option value="${esc(option.value)}"${option === selected ? ' selected' : ''}>${esc(option.label)}</option>`).join('');
+  return `<div class="reciter-player" data-reciter-player>
+    <div class="reciter-player__head">
+      <span class="reciter-player__icon" aria-hidden="true">🎧</span>
+      <div class="reciter-player__intro">
+        <span class="reciter-player__eyebrow">الاستماع والتلاوة</span>
+        <h3 class="reciter-player__title">اختر القارئ واستمع</h3>
+      </div>
+      <span class="reciter-player__badge">${options.length} قارئاً</span>
+    </div>
+    <label class="reciter-player__field">
+      <span>القارئ</span>
+      <select class="reciter-player__select" id="reciter-widget-${index + 1}" data-reciter-select>${list}</select>
+    </label>
+    <audio class="reciter-player__audio" data-reciter-audio controls preload="none" src="${esc(selected.value)}"></audio>
+    <div class="reciter-player__foot">
+      <span class="reciter-player__now" data-reciter-name>الآن تستمع إلى: ${esc(selected.label)}</span>
+      <a class="reciter-player__download" data-reciter-download href="${esc(selected.value)}" download target="_blank" rel="noopener">⬇️ تحميل السورة MP3</a>
+    </div>
+  </div>`;
 }
 
 function rewriteImages(html) {

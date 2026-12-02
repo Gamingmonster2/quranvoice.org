@@ -16,6 +16,10 @@
     else fn();
   }
 
+  function each(list, fn) {
+    Array.prototype.forEach.call(list || [], fn);
+  }
+
   function normalize(value) {
     return String(value || '')
       .toLowerCase()
@@ -27,6 +31,8 @@
   }
 
   ready(function () {
+    if (window.self !== window.top) document.body.classList.add('is-embedded');
+
     document.addEventListener('click', function (event) {
       var target = event.target && event.target.closest ? event.target : null;
       if (!target) return;
@@ -34,6 +40,12 @@
       var audio = target.closest('.qg-audio[data-src]');
       if (audio) {
         playInline(audio, event);
+        return;
+      }
+
+      var hubPlay = target.closest('[data-hub-play]');
+      if (hubPlay) {
+        playHub(hubPlay);
         return;
       }
 
@@ -47,7 +59,25 @@
       if (resetButton) resetAsma(resetButton.closest('[data-asma]'));
     });
 
-    Array.prototype.forEach.call(document.querySelectorAll('[data-asma]'), initAsma);
+    document.addEventListener('change', function (event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+
+      var reciterSelect = target.closest('[data-reciter-select]');
+      if (reciterSelect) {
+        updateReciter(reciterSelect.closest('[data-reciter-player]'), true);
+        return;
+      }
+
+      var quranSelect = target.closest('[data-qg-reciter]');
+      if (quranSelect) updateQuranReciter(quranSelect.closest('.quran-gateway--surah'), quranSelect);
+    });
+
+    each(document.querySelectorAll('[data-reciter-player]'), function (root) {
+      updateReciter(root, false);
+    });
+    each(document.querySelectorAll('[data-asma]'), initAsma);
+    each(document.querySelectorAll('[data-builder]'), initBuilder);
   });
 
   function playInline(link, event) {
@@ -58,18 +88,90 @@
 
     var src = link.getAttribute('data-src') || link.getAttribute('href');
     if (player.getAttribute('src') !== src) player.setAttribute('src', src);
+    var file = link.getAttribute('data-file');
+    if (file) player.setAttribute('data-file', file); else player.removeAttribute('data-file');
 
-    Array.prototype.forEach.call(document.querySelectorAll('.qg-player'), function (other) {
+    each(document.querySelectorAll('.qg-player'), function (other) {
       if (other !== player && !other.paused) other.pause();
     });
 
     var label = section.querySelector('.qg-player__label');
     if (label) label.textContent = (link.getAttribute('data-label') || 'التلاوة') + ' — استماع داخل الموقع';
 
-    Array.prototype.forEach.call(section.querySelectorAll('.qg-audio'), function (el) {
+    each(section.querySelectorAll('.qg-audio'), function (el) {
       el.classList.toggle('is-active', el === link);
     });
 
+    var played = player.play();
+    if (played && typeof played.catch === 'function') played.catch(function () {});
+  }
+
+  function updateReciter(root, autoplay) {
+    if (!root) return;
+    var select = root.querySelector('[data-reciter-select]');
+    var player = root.querySelector('[data-reciter-audio]');
+    if (!select || !player) return;
+
+    var option = select.options[select.selectedIndex];
+    if (!option) return;
+    var src = option.value;
+    var name = option.text;
+    var label = root.querySelector('[data-reciter-name]');
+    var download = root.querySelector('[data-reciter-download]');
+
+    if (player.getAttribute('src') !== src) {
+      player.setAttribute('src', src);
+      if (typeof player.load === 'function') player.load();
+    }
+    if (label) label.textContent = 'الآن تستمع إلى: ' + name;
+    if (download) download.setAttribute('href', src);
+    root.setAttribute('data-reciter-name', name);
+
+    if (autoplay) {
+      var played = player.play();
+      if (played && typeof played.catch === 'function') played.catch(function () {});
+    }
+  }
+
+  function updateQuranReciter(section, select) {
+    if (!section || !select) return;
+    var base = String(select.value || '').replace(/\/+$/, '');
+    if (!base) return;
+
+    each(section.querySelectorAll('.qg-audio--ar'), function (link) {
+      var file = link.getAttribute('data-file');
+      if (!file) return;
+      var src = base + '/' + file;
+      link.setAttribute('href', src);
+      link.setAttribute('data-src', src);
+    });
+
+    var player = section.querySelector('.qg-player');
+    var file = player && player.getAttribute('data-file');
+    if (!player || !file) return;
+    var wasPlaying = !player.paused;
+    player.setAttribute('src', base + '/' + file);
+    if (typeof player.load === 'function') player.load();
+    if (wasPlaying) {
+      var played = player.play();
+      if (played && typeof played.catch === 'function') played.catch(function () {});
+    }
+  }
+
+  function playHub(button) {
+    var section = button.closest('[data-reciter-hub]');
+    if (!section) return;
+    var player = section.querySelector('[data-hub-player]');
+    var label = section.querySelector('[data-hub-now]');
+    var src = button.getAttribute('data-src');
+    if (!player || !src) return;
+
+    player.setAttribute('src', src);
+    if (typeof player.load === 'function') player.load();
+    if (label) label.textContent = 'الآن تستمع إلى: ' + (button.getAttribute('data-name') || 'القارئ');
+    each(section.querySelectorAll('[data-hub-play]'), function (el) {
+      el.classList.toggle('is-active', el === button);
+    });
     var played = player.play();
     if (played && typeof played.catch === 'function') played.catch(function () {});
   }
@@ -122,7 +224,7 @@
 
     function setView(view) {
       root.setAttribute('data-asma-view', view);
-      Array.prototype.forEach.call(root.querySelectorAll('.asma-segment [data-asma-view]'), function (button) {
+      each(root.querySelectorAll('.asma-segment [data-asma-view]'), function (button) {
         var active = button.getAttribute('data-asma-view') === view;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -149,13 +251,168 @@
     if (mean) mean.addEventListener('change', apply);
 
     apply();
+    applyAsmaHash(root, { setView: setView, size: size, mean: mean, lang: lang, apply: apply });
   }
 
+  function applyAsmaHash(root, controls) {
+    var params;
+    try {
+      params = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+    } catch (error) {
+      return;
+    }
+    if (!params || !params.toString()) return;
+
+    var color = params.get('color') || '';
+    if (/^[0-9a-f]{3,8}$/i.test(color)) root.style.setProperty('--asma-color', '#' + color);
+
+    var layout = params.get('layout');
+    if (layout === 'grid' || layout === 'list' || layout === 'large') controls.setView(layout);
+
+    var size = Number(params.get('size'));
+    if (controls.size && isFinite(size)) {
+      size = Math.min(150, Math.max(60, size));
+      controls.size.value = String(size);
+    }
+
+    var fontKey = params.get('font');
+    if (fontKey && FONTS[fontKey]) root.style.setProperty('--asma-font', FONTS[fontKey]);
+
+    if (params.get('trans') === '0') root.classList.add('asma--hide-en');
+    else root.classList.remove('asma--hide-en');
+
+    if (params.get('mean') === '0' && controls.mean) controls.mean.checked = false;
+
+    var lang = params.get('lang');
+    if (controls.lang && (lang === 'both' || lang === 'ar' || lang === 'en')) controls.lang.value = lang;
+
+    controls.apply();
+  }
   function setView(root, view) {
     if (root && typeof root._asmaSetView === 'function') root._asmaSetView(view);
   }
 
   function resetAsma(root) {
     if (root && typeof root._asmaReset === 'function') root._asmaReset();
+  }
+
+  function initBuilder(root) {
+    if (root._builderInit) return;
+    root._builderInit = true;
+
+    var preview = root.querySelector('[data-builder-preview]');
+    var colorInput = root.querySelector('[data-builder-color]');
+    var sizeInput = root.querySelector('[data-builder-size]');
+    var sizeOut = root.querySelector('[data-builder-size-output]');
+    var fontInput = root.querySelector('[data-builder-font]');
+    var trans = root.querySelector('[data-builder-trans]');
+    var mean = root.querySelector('[data-builder-mean]');
+    var output = root.querySelector('[data-builder-output]');
+    var codeBox = root.querySelector('[data-builder-code]');
+    var copyStatus = root.querySelector('[data-builder-copy-status]');
+    var controls = root.querySelector('[data-builder-controls]');
+    var toggle = root.querySelector('[data-builder-toggle]');
+    var layout = 'grid';
+    var font = fontInput ? fontInput.value : 'amiri';
+    var color = colorInput ? colorInput.value : '#0f766e';
+
+    function apply() {
+      if (sizeInput && sizeOut) sizeOut.textContent = sizeInput.value;
+      if (!preview) return;
+      preview.style.setProperty('--builder-color', color);
+      preview.style.setProperty('--builder-size', String((sizeInput ? Number(sizeInput.value) : 100) / 100));
+      preview.setAttribute('data-layout', layout);
+      preview.setAttribute('data-font', font);
+      preview.setAttribute('data-trans', trans && !trans.checked ? '0' : '1');
+      preview.setAttribute('data-mean', mean && !mean.checked ? '0' : '1');
+      preview.classList.remove('builder--amiri', 'builder--naskh', 'builder--scheherazade', 'builder--ruqaa', 'builder--tajawal', 'builder--cairo');
+      preview.classList.add('builder--' + font);
+
+      each(root.querySelectorAll('[data-builder-swatch]'), function (button) {
+        var active = String(button.getAttribute('data-builder-swatch')).toLowerCase() === color.toLowerCase();
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (colorInput && colorInput.value.toLowerCase() !== color.toLowerCase()) colorInput.value = color;
+    }
+
+    function setColor(value) {
+      if (!value) return;
+      color = value;
+      apply();
+    }
+
+    each(root.querySelectorAll('[data-builder-swatch]'), function (button) {
+      button.addEventListener('click', function () {
+        setColor(button.getAttribute('data-builder-swatch'));
+      });
+    });
+
+    if (colorInput) colorInput.addEventListener('input', function () { setColor(colorInput.value); });
+    if (sizeInput) sizeInput.addEventListener('input', apply);
+    if (fontInput) fontInput.addEventListener('change', function () { font = fontInput.value; apply(); });
+    if (trans) trans.addEventListener('change', apply);
+    if (mean) mean.addEventListener('change', apply);
+
+    each(root.querySelectorAll('[data-builder-layout]'), function (button) {
+      button.addEventListener('click', function () {
+        layout = button.getAttribute('data-builder-layout') || 'grid';
+        each(root.querySelectorAll('[data-builder-layout]'), function (other) {
+          var active = other === button;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        apply();
+      });
+    });
+
+    if (toggle && controls) {
+      toggle.addEventListener('click', function () {
+        var open = controls.hidden;
+        controls.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    var generate = root.querySelector('[data-builder-generate]');
+    if (generate) {
+      generate.addEventListener('click', function () {
+        if (!output || !codeBox) return;
+        var params = [];
+        params.push('color=' + encodeURIComponent(color.replace('#', '')));
+        params.push('layout=' + encodeURIComponent(layout));
+        params.push('font=' + encodeURIComponent(font));
+        params.push('size=' + encodeURIComponent(sizeInput ? sizeInput.value : '100'));
+        params.push('trans=' + (trans && trans.checked ? '1' : '0'));
+        params.push('mean=' + (mean && mean.checked ? '1' : '0'));
+        var base = root.getAttribute('data-builder-embed-url') || '/أسماء-الله-الحسنى/';
+        var code = '<iframe src="' + base + '#' + params.join('&') + '" width="100%" height="640" style="border:0;border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.12)" loading="lazy" title="أسماء الله الحسنى"></iframe>';
+        output.value = code;
+        codeBox.hidden = false;
+        if (copyStatus) copyStatus.textContent = '';
+        codeBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    var copy = root.querySelector('[data-builder-copy]');
+    if (copy && output) {
+      copy.addEventListener('click', function () {
+        var text = output.value;
+        var done = function (ok) {
+          if (copyStatus) copyStatus.textContent = ok ? 'تم نسخ الكود ✓' : 'حدّد الكود وانسخه يدوياً';
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          output.select();
+          done(document.execCommand && document.execCommand('copy'));
+        }
+      });
+    }
+
+    var close = root.querySelector('[data-builder-close]');
+    if (close && codeBox) close.addEventListener('click', function () { codeBox.hidden = true; });
+
+    apply();
   }
 })();
