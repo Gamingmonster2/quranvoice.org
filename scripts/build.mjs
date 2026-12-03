@@ -19,6 +19,8 @@ const imageMap = readJsonOptional('image-map.json');
 const imageLookup = new Map(Object.entries(imageMap));
 const imagePathLookup = new Map([...imageLookup.values()].filter(x => x?.path && x?.width && x?.height).map(x => [x.path, x]));
 const reciters = Array.isArray(readJsonOptional('reciters.json')) ? readJsonOptional('reciters.json') : [];
+const tvquranCache = readJsonOptional('tvquran.json') || {};
+const youtubeMeta = readJsonOptional('youtube-meta.json') || {};
 const attachments = readJsonOptional('attachments.json');
 const attachmentsByParent = new Map();
 if (Array.isArray(attachments)) {
@@ -95,7 +97,7 @@ function generateContentPage(item, kind) {
     : (enh?.description || makeDesc(item));
   const canonical = siteUrl + item.path;
   const ogType = kind === 'post' ? 'article' : 'website';
-  const contentHtml = isBuilder ? renderAsmaBuilder() : isReciterHub ? renderReciterHub() : cleanContent(enh?.content || item.content || '');
+  const contentHtml = isBuilder ? renderAsmaBuilder() : isReciterHub ? renderReciterHub() : cleanContent(enh?.content || item.content || '', { title: displayTitle });
   const dateStr = fmtDate(item.date);
   const modifiedDate = enh?.dateModified || item.modified || item.date;
   const cats = (item.categories || []).map(c => `<a href="/category/${catSlug(c)}/">${esc(c.name)}</a>`).join('، ');
@@ -472,7 +474,7 @@ function render({ title, description, canonical, ogType, content, jsonLd }) {
     .replaceAll('{{YEAR}}', String(new Date().getFullYear()));
 }
 
-function cleanContent(html) {
+function cleanContent(html, opts = {}) {
   let s = String(html || '');
   // The homepage embedded the entire builder as a nested HTML document. It
   // must be replaced before editor comments are stripped, because the wrapper
@@ -484,6 +486,7 @@ function cleanContent(html) {
   s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   s = renderEmbeddedWidgets(s);
+  s = renderMediaEmbeds(s, opts);
   // remove blogger clear divs
   s = s.replace(/<div[^>]*style="[^"]*clear:\s*both;?[^"]*"[^>]*>\s*(?:&nbsp;|\s|<a[^>]*>\s*<\/a>)*<\/div>/gi, '');
   // convert absolute site links to relative
@@ -491,6 +494,197 @@ function cleanContent(html) {
   // remove empty anchors
   s = s.replace(/<a[^>]*>\s*<\/a>/gi, '');
   return s.trim();
+}
+
+function renderMediaEmbeds(html, opts = {}) {
+  const pageTitle = String(opts.title || '');
+  const chunks = String(html || '').split(/(<figure\b[^>]*class="[^"]*video-embed[^"]*"[\s\S]*?<\/figure>)/i);
+  let seq = 0;
+  return chunks.map(chunk => {
+    // Enhanced posts already contain a finished, responsive video figure.
+    if (/^<figure\b[^>]*video-embed/i.test(chunk)) return chunk;
+    let out = chunk;
+
+    out = out.replace(/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']*tvquran\.com[^"']*)["'][^>]*>[\s\S]*?<\/iframe>|<iframe\b[^>]*\bsrc\s*=\s*["']([^"']*tvquran\.com[^"']*)["'][^>]*\/>/gi,
+      (tag, srcA, srcB) => {
+        seq += 1;
+        return renderTvquranEmbed(tag, srcA || srcB, pageTitle, seq);
+      });
+
+    out = out.replace(/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']*(?:youtube\.com|youtu\.be)[^"']*)["'][^>]*>[\s\S]*?<\/iframe>|<iframe\b[^>]*\bsrc\s*=\s*["']([^"']*(?:youtube\.com|youtu\.be)[^"']*)["'][^>]*\/>/gi,
+      (tag, srcA, srcB) => {
+        seq += 1;
+        return renderYoutubeEmbed(srcA || srcB, pageTitle, seq);
+      });
+
+    // WordPress embed blocks stored the provider URL as plain text.
+    out = out.replace(/<figure\b[^>]*class="[^"]*wp-block-embed[^"]*"[\s\S]*?<\/figure>/gi, (figure) => {
+      const id = youtubeIdFrom(figure);
+      if (!id) return figure;
+      seq += 1;
+      return renderYoutubeEmbed(`https://www.youtube.com/embed/${id}`, pageTitle, seq);
+    });
+
+    // Plain links to YouTube.
+    out = out.replace(/<a\b[^>]*href=["']([^"']*(?:youtube\.com|youtu\.be)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi,
+      (tag, href) => {
+        const id = youtubeIdFrom(href);
+        if (!id) return tag;
+        seq += 1;
+        return renderYoutubeEmbed(`https://www.youtube.com/embed/${id}`, pageTitle, seq);
+      });
+
+    // Bare YouTube URLs in the text.
+    out = out.replace(/(?<!["'=])(https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)[\w-]{11}[^\s<"']*)/gi,
+      (url) => {
+        const id = youtubeIdFrom(url);
+        if (!id) return url;
+        seq += 1;
+        return renderYoutubeEmbed(`https://www.youtube.com/embed/${id}`, pageTitle, seq);
+      });
+
+    return out;
+  }).join('');
+}
+
+function renderYoutubeEmbed(src, pageTitle, seq) {
+  const id = youtubeIdFrom(src);
+  const meta = youtubeMeta[id] || null;
+  const title = meta?.title || pageTitle || 'فيديو من يوتيوب';
+  const summary = meta?.author
+    ? `فيديو من قناة ${meta.author} على يوتيوب، اخترناه لكم ضمن محتوى الموقع.`
+    : 'فيديو من يوتيوب مضمّن داخل هذه الصفحة.';
+  return videoFigure({
+    type: 'youtube',
+    shape: 'wide',
+    src: `https://www.youtube.com/embed/${id}`,
+    title,
+    summary,
+    controlId: `media-${seq}-yt`,
+  });
+}
+
+function renderTvquranEmbed(tag, src, pageTitle, seq) {
+  const normalized = normalizeEmbedUrl(src);
+  const key = normalized ? new URL(normalized).pathname : '';
+  let entry = (key && (tvquranCache[key] || tvquranCache[key.replace(/\/$/, '')])) || null;
+  const shape = /\/selection\/|height=["']2\d\d["']/i.test(tag) ? 'wide' : 'tall';
+
+  // A handful of cached TVQuran pages expose no playable tracks. When the same
+  // reciter has another working collection, use it instead of falling back to
+  // the external (sky-blue) player.
+  if (!entry?.tracks?.length) {
+    const substitute = findTvquranSubstitute(entry, key, pageTitle);
+    if (substitute) entry = substitute;
+  }
+
+  if (!entry?.tracks?.length) {
+    return videoFigure({
+      type: 'tv',
+      shape,
+      src: normalized || src,
+      title: pageTitle || 'تلاوة من قرآن تي في',
+      summary: 'مشغل تلاوات من قرآن تي في. اختر السورة أو التلاوة من داخل المشغل.',
+      controlId: `media-${seq}-tv`,
+    });
+  }
+
+  const tracks = entry.tracks;
+  const isCollection = entry.kind === 'collection';
+  const first = tracks[0];
+  const heading = entry.title || (entry.reciter ? `${entry.reciter}${entry.riwayah ? ` — ${entry.riwayah}` : ''}` : pageTitle || 'تلاوات قرآنية');
+  const metaBits = [
+    entry.reciter && !heading.includes(entry.reciter) ? entry.reciter : '',
+    entry.riwayah ? `رواية ${entry.riwayah}` : '',
+    entry.category || '',
+  ].filter(Boolean);
+  const unit = isCollection ? 'سورة' : 'تلاوة';
+  const options = tracks.map((track, index) => {
+    const label = track.title || `${unit} ${index + 1}`;
+    return `<option value="${index}" data-src="${esc(track.src)}" data-title="${esc(label)}" data-page="${esc(track.page || '')}"${index === 0 ? ' selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+  const picker = tracks.length > 1 ? `
+      <div class="tvq-player__picker">
+        <button type="button" class="tvq-nav" data-tvq-prev aria-label="التلاوة السابقة">السابق</button>
+        <label class="tvq-select"><span>اختر ${isCollection ? 'السورة' : 'التلاوة'}</span><select data-tvq-select>${options}</select></label>
+        <button type="button" class="tvq-nav" data-tvq-next aria-label="التلاوة التالية">التالي</button>
+      </div>` : '';
+
+  return `<section class="tvq-player" data-tvq-player aria-label="مشغل ${esc(unit)}">
+  <div class="tvq-player__head">
+    <div class="tvq-player__headtext">
+      <span class="tvq-player__eyebrow">مشغل قرآن فويس</span>
+      <h2 class="tvq-player__title">${esc(heading)}</h2>
+      ${metaBits.length ? `<p class="tvq-player__sub">${esc(metaBits.join(' · '))}</p>` : ''}
+    </div>
+    <span class="tvq-player__count">${tracks.length} ${unit}</span>
+  </div>
+  <div class="tvq-player__body">
+    <audio class="tvq-player__audio" controls preload="none" data-tvq-audio src="${esc(first.src)}"></audio>
+    <div class="tvq-player__bar">
+      <p class="tvq-player__now"><span>يُستمع الآن</span> <strong data-tvq-now>${esc(first.title || heading)}</strong></p>
+      <div class="tvq-player__actions">
+        <a class="tvq-btn" data-tvq-download href="${esc(first.src)}" download>تحميل ${unit === 'سورة' ? 'السورة' : 'التلاوة'}</a>
+        ${entry.sourceUrl ? `<a class="tvq-btn tvq-btn--ghost" href="${esc(entry.sourceUrl)}" target="_blank" rel="noopener nofollow">صفحة المصدر</a>` : ''}
+      </div>
+    </div>
+    ${picker}
+  </div>
+</section>`;
+}
+
+function findTvquranSubstitute(entry, key, pageTitle) {
+  let reciter = String(entry?.reciter || '').trim();
+  if (!reciter) {
+    // The failing page sometimes yields no metadata at all; recover the reciter
+    // name from the article heading, then look for their working collection.
+    reciter = [...new Set(Object.values(tvquranCache).map(candidate => String(candidate?.reciter || '').trim()).filter(Boolean))]
+      .filter(name => name.length >= 6 && String(pageTitle || '').includes(name))
+      .sort((a, b) => b.length - a.length)[0] || '';
+  }
+  if (!reciter) return null;
+  const candidates = Object.entries(tvquranCache).filter(([candidateKey, candidate]) => {
+    if (candidateKey === key) return false;
+    if (String(candidate?.reciter || '').trim() !== reciter) return false;
+    if (!candidate?.tracks?.length) return false;
+    return candidate.kind === entry?.kind || entry?.kind === 'collection';
+  });
+  // Prefer complete collections, then the largest available collection.
+  candidates.sort((a, b) => {
+    const ac = a[1].kind === 'collection' ? 1 : 0;
+    const bc = b[1].kind === 'collection' ? 1 : 0;
+    if (ac !== bc) return bc - ac;
+    return (b[1].tracks?.length || 0) - (a[1].tracks?.length || 0);
+  });
+  return candidates.length ? candidates[0][1] : null;
+}
+
+function videoFigure({ type, shape, src, title, summary, controlId }) {
+  return `<figure class="video-embed video-embed--${esc(type)}">
+  <figcaption class="video-caption"><strong>${esc(title)}</strong>${summary ? `<span>${esc(summary)}</span>` : ''}</figcaption>
+  <input class="video-size-input" type="radio" name="${esc(controlId)}" id="${esc(controlId)}-large" value="large" checked>
+  <label class="video-size-label" for="${esc(controlId)}-large">كبير</label>
+  <input class="video-size-input" type="radio" name="${esc(controlId)}" id="${esc(controlId)}-medium" value="medium">
+  <label class="video-size-label" for="${esc(controlId)}-medium">متوسط</label>
+  <input class="video-size-input" type="radio" name="${esc(controlId)}" id="${esc(controlId)}-full" value="full">
+  <label class="video-size-label" for="${esc(controlId)}-full">كامل الشاشة</label>
+  <div class="video-frame video-frame--${esc(type)}" data-shape="${esc(shape)}">
+    <iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+</figure>`;
+}
+
+function youtubeIdFrom(value) {
+  const match = String(value || '').match(/(?:youtube\.com\/(?:embed\/|watch\?v=|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/i);
+  return match ? match[1] : '';
+}
+
+function normalizeEmbedUrl(raw) {
+  let value = String(raw || '').trim();
+  if (!value) return '';
+  if (value.startsWith('//')) value = `https:${value}`;
+  if (!/^https?:/i.test(value)) return '';
+  try { return new URL(value).href; } catch { return ''; }
 }
 
 function renderEmbeddedWidgets(html) {
@@ -899,8 +1093,14 @@ function makeDesc(item) {
     .replace(/أسماء الله الحسنى Widget Loading[\s\S]*/i, ' ')
     .replace(/!function\s*\(d[\s\S]*/i, ' ')
     .replace(/@import\s+url[\s\S]*/i, ' ');
-  src = stripHtml(src).replace(/\s+/g,' ').trim();
-  return src.slice(0, 160);
+  src = stripHtml(src).replace(/https?:\/\/\S+/gi, ' ').replace(/\s+/g,' ').trim();
+  const desc = src.slice(0, 160).trim();
+  // Posts that only embedded a video have nothing but the provider URL left;
+  // fall back to the title so the meta description stays meaningful.
+  if (desc.length < 40) {
+    return `${String(item.title || '').replace(/\s+/g, ' ').trim()} — استمع وشاهد على قرآن فويس.`.slice(0, 160);
+  }
+  return desc;
 }
 function stripHtml(s) { return String(s||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;/g,"'").replace(/&quot;/g,'"'); }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }

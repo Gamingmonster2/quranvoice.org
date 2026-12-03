@@ -391,3 +391,48 @@ body.is-embedded .breadcrumbs{display:none}
   .prose th,.prose td{padding:8px}
 }
 
+/* Native, responsive TVQuran replacement player */
+.tvq-player{max-width:920px;margin:28px auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:#fff;box-shadow:0 14px 38px rgba(37,59,53,.1);overflow:hidden;direction:rtl}
+.tvq-player__head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px clamp(16px,3vw,26px);background:linear-gradient(135deg,var(--palette2),var(--brand));color:#fff}
+.tvq-player__headtext{min-width:0}
+.tvq-player__eyebrow{display:block;margin-bottom:5px;font-size:.75rem;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.tvq-player__title{margin:0;font-family:"Amiri",serif;font-size:clamp(1.25rem,2.6vw,1.65rem);line-height:1.5;color:#fff}
+.tvq-player__sub{margin:6px 0 0;font-size:.88rem;color:rgba(255,255,255,.82)}
+.tvq-player__count{flex:none;padding:7px 13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);font-size:.8rem;font-weight:800;white-space:nowrap}
+.tvq-player__body{padding:18px clamp(16px,3vw,26px) 22px;background:linear-gradient(180deg,#fff,var(--palette9))}
+.tvq-player__audio{display:block;width:100%;max-width:100%;height:46px;margin:0 0 14px;direction:ltr}
+.tvq-player__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tvq-player__now{display:flex;align-items:baseline;gap:8px;margin:0;font-size:.9rem;color:var(--palette5)}
+.tvq-player__now span{font-size:.78rem;font-weight:700;color:var(--muted)}
+.tvq-player__now strong{font-family:"Amiri",serif;font-size:1.05rem;color:var(--palette2)}
+.tvq-player__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tvq-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border:1px solid var(--brand);border-radius:999px;background:var(--brand);color:#fff;font-size:.84rem;font-weight:800;line-height:1.5}
+.tvq-btn:hover{background:var(--palette2);border-color:var(--palette2);color:#fff;text-decoration:none}
+.tvq-btn--ghost{background:transparent;color:var(--brand)}
+.tvq-btn--ghost:hover{background:var(--palette9);color:var(--palette2)}
+.tvq-player__picker{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.tvq-select{display:grid;gap:6px;min-width:0;font-size:.8rem;font-weight:700;color:var(--palette5)}
+.tvq-select select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--palette2);font-family:"Tajawal",sans-serif;font-size:.95rem}
+.tvq-nav{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--palette2);font-family:"Tajawal",sans-serif;font-size:.85rem;font-weight:800;cursor:pointer}
+.tvq-nav:hover{background:var(--palette9);border-color:var(--palette7)}
+.tvq-nav:disabled{opacity:.45;cursor:default}
+@media (max-width:640px){
+  .tvq-player{margin-inline:-4px;border-radius:14px}
+  .tvq-player__head{flex-direction:column;align-items:stretch;gap:10px;padding:16px}
+  .tvq-player__count{align-self:flex-start}
+  .tvq-player__body{padding:14px 16px 18px}
+  .tvq-player__bar{align-items:flex-start;flex-direction:column}
+  .tvq-player__picker{grid-template-columns:1fr 1fr}
+  .tvq-select{grid-column:1/-1;order:-1}
+}
+
+/* Long-form article additions */
+.prose .article-intro{margin:0 0 1.4rem;padding:16px 18px;border:1px solid var(--line);border-inline-start:5px solid var(--brand);border-radius:0 var(--radius) var(--radius) 0;background:linear-gradient(90deg,rgba(64,100,92,.08),rgba(255,255,255,0));font-size:1.1rem;line-height:2}
+.prose .article-body{margin:1.4rem 0}
+.prose .article-body p{margin:0 0 1rem}
+.prose .article-bio{margin:28px 0;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(37,59,53,.06)}
+.prose .article-bio h2{margin:0 0 10px;font-size:1.45rem}
+.prose .article-bio p{margin:0 0 10px}
+.prose .article-bio__source{margin:0;font-size:.82rem;color:var(--muted)}
+.prose .article-outro{margin:1.6rem 0 0;padding:14px 18px;border-top:2px solid var(--palette7);color:var(--palette5);font-size:1rem;line-height:1.95}
+

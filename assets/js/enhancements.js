@@ -76,9 +76,57 @@
     each(document.querySelectorAll('[data-reciter-player]'), function (root) {
       updateReciter(root, false);
     });
+    each(document.querySelectorAll('[data-tvq-player]'), initTvqPlayer);
     each(document.querySelectorAll('[data-asma]'), initAsma);
     each(document.querySelectorAll('[data-builder]'), initBuilder);
   });
+
+  function initTvqPlayer(root) {
+    if (root._tvqInit) return;
+    root._tvqInit = true;
+    var audio = root.querySelector('[data-tvq-audio]');
+    var select = root.querySelector('[data-tvq-select]');
+    var now = root.querySelector('[data-tvq-now]');
+    var download = root.querySelector('[data-tvq-download]');
+    if (!audio) return;
+
+    function optionAt(index) {
+      if (!select) return null;
+      return select.options[index] || null;
+    }
+
+    function show(option, play) {
+      if (!option) return;
+      var src = option.getAttribute('data-src');
+      if (!src) return;
+      if (select) select.selectedIndex = option.index;
+      if (audio.getAttribute('src') !== src) audio.setAttribute('src', src);
+      if (now) now.textContent = option.getAttribute('data-title') || option.textContent || '';
+      if (download) download.setAttribute('href', src);
+      if (play) {
+        var result = audio.play();
+        if (result && result.catch) result.catch(function () {});
+      }
+    }
+
+    function step(delta) {
+      if (!select) return;
+      var next = select.selectedIndex + delta;
+      if (next < 0 || next >= select.options.length) return;
+      show(select.options[next], true);
+    }
+
+    if (select) {
+      select.addEventListener('change', function () {
+        show(optionAt(select.selectedIndex), true);
+      });
+    }
+    var prev = root.querySelector('[data-tvq-prev]');
+    var next = root.querySelector('[data-tvq-next]');
+    if (prev) prev.addEventListener('click', function () { step(-1); });
+    if (next) next.addEventListener('click', function () { step(1); });
+    audio.addEventListener('ended', function () { step(1); });
+  }
 
   function playInline(link, event) {
     event.preventDefault();
