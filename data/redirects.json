@@ -6946,5 +6946,137 @@
     "to": "/kitab-ly-إعادة-ابتكار-تجربة-القراءة-القرآنية/",
     "status": 301,
     "type": "query"
+  },
+  {
+    "from": "/category/ubersetzter-koran-%d8%8cdeutsc%d8%8c%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d8%a7%d9%84%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d8%a7%d9%84%d8%a3%d9%84%d9%85%d8%a7%d9%86%d9%8a%d8%a9/",
+    "to": "/category/ubersetzter-koran-deutsc-المصحف-المترجم-الألمانية/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a3%d8%8c%d8%a3%d8%a8%d9%88-%d8%a8%d9%83%d8%b1-%d8%a7%d9%84%d8%b4%d8%a7%d8%b7%d8%b1%d9%8a/",
+    "to": "/category/أ-أبو-بكر-الشاطري/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d8%b1%d9%82%d9%8a%d8%a9-%d8%a8%d8%b3%d9%88%d8%b1%d8%a9-%d8%a7%d9%84%d9%81%d8%a7%d8%aa%d8%ad%d8%a9-%d8%a5%d8%af%d8%b1%d9%8a%d8%b3-%d8%a3%d8%a8%d9%83%d8%b1-%d8%8c%d8%a7%d9%84%d8%b1%d9%82/",
+    "to": "/category/الرقية-بسورة-الفاتحة-إدريس-أبكر-الرق/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-mp3/%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d9%85%d8%ad%d9%85%d9%88%d8%af-%d8%a7%d9%84%d8%ad%d8%b5%d8%b1%d9%8a-%d8%b3%d9%88%d8%b1%d9%87-%d8%a7%d9%84%d8%a8%d9%82%d8%b1%d9%87/",
+    "to": "/category/الشيخ-محمود-الحصري-سوره-البقره/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-%d8%8c%d9%85%d8%ad%d9%85%d8%af-%d8%a7%d9%84%d9%84%d8%ad%d8%af%d9%8a%d9%86-%d9%83%d8%a7%d9%85%d9%84/",
+    "to": "/category/القرآن-الكريم-محمد-اللحدين-كامل/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d9%82%d8%b1%d8%a7%d8%a1-%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-mp3-%d9%82%d8%b1%d8%a7%d8%a1-%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85/",
+    "to": "/category/القرآن-الكريم-mp3-قراء-القرآن-الكريم/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-mp3/%d8%a7%d9%84%d9%85%d8%b5%d8%a7%d8%ad%d9%81-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84%d8%a9/",
+    "to": "/category/المصاحف-الكاملة/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/quran-pdf/%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d8%a7%d9%84%d8%a8%d8%a7%d9%83%d8%b3%d8%aa%d8%a7%d9%86%d9%8a-pdf/",
+    "to": "/category/المصحف-الباكستاني-pdf/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-%d9%85%d9%83%d8%aa%d9%88%d8%a8-pdf/%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d8%a7%d9%84%d8%b4%d8%b1%d9%8a%d9%81-pdf/",
+    "to": "/category/المصحف-الشريف-pdf/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d8%a7%d9%84%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d8%8c%d8%a7%d9%84%d9%81%d8%b1%d9%86%d8%b3%d9%8a%d8%a9-coran-traduit%d8%8c-francais/",
+    "to": "/category/المصحف-المترجم-الفرنسية-coran-traduit-francais/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%aa%d8%ad%d9%85%d9%8a%d9%84-%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d9%83%d8%a7%d9%85%d9%84-%d9%85%d9%83%d8%aa%d9%88%d8%a8-%d8%a8%d8%ae%d8%b7-%d9%83%d8%a8%d9%8a%d8%b1-pdf/%d8%aa%d8%ad%d9%85%d9%8a%d9%84-%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d9%83%d8%a7%d9%85%d9%84-pdf/",
+    "to": "/category/تحميل-المصحف-كامل-pdf/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-mp3/%d8%a7%d9%84%d9%85%d8%b5%d8%a7%d8%ad%d9%81-%d8%a7%d9%84%d9%83%d8%a7%d9%85%d9%84%d8%a9/%d8%aa%d8%ad%d9%85%d9%8a%d9%84-%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d9%83%d8%a7%d9%85%d9%84-%d8%a8%d8%b5%d9%88%d8%aa-%d8%a7%d9%84%d8%ad%d8%b5%d8%b1%d9%8a-mp3/",
+    "to": "/category/تحميل-المصحف-كامل-بصوت-الحصري-mp3/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%aa%d9%84%d8%a7%d9%88%d8%a7%d8%aa-%d8%ae%d8%a7%d8%b4%d8%b9%d8%a9%d8%8c%d9%85%d8%ac%d9%85%d9%88%d8%b9%d8%a9-%d9%85%d8%ae%d8%aa%d8%a7%d8%b1%d8%a9/",
+    "to": "/category/تلاوات-خاشعة-مجموعة-مختارة/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-%d9%81%d9%8a%d8%af%d9%8a%d9%88/%d8%ae%d9%88%d8%a7%d8%aa%d9%8a%d9%85-%d8%b3%d9%88%d8%b1%d8%a9-%d8%a7%d9%84%d8%a8%d9%82%d8%b1%d8%a9-%d8%a7%d9%84%d8%b4%d9%8a%d8%ae-%d9%85%d8%ad%d9%85%d9%88%d8%af-%d8%ae%d9%84%d9%8a%d9%84-%d8%a7%d9%84/",
+    "to": "/category/خواتيم-سورة-البقرة-الشيخ-محمود-خليل-ال/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a7%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85/%d8%b3%d9%88%d8%b1%d8%a9-%d8%a2%d9%84-%d8%b9%d9%85%d8%b1%d8%a7%d9%86-%d9%85%d9%83%d8%aa%d9%88%d8%a8%d8%a9/",
+    "to": "/category/سورة-آل-عمران-مكتوبة/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a7%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85/%d8%b3%d9%88%d8%b1%d8%a9-%d8%a7%d9%84%d9%83%d9%87%d9%81-%d8%a7%d9%84%d9%82%d8%b1%d8%a7%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85/",
+    "to": "/category/سورة-الكهف-القران-الكريم/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a7%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85/%d8%b3%d9%88%d8%b1%d8%a9-%d8%a7%d9%84%d9%83%d9%87%d9%81-%d8%a8%d8%b1%d9%88%d8%a7%d9%8a%d8%a9-%d9%88%d8%b1%d8%b4-%d8%b9%d9%86-%d9%86%d8%a7%d9%81%d8%b9/",
+    "to": "/category/سورة-الكهف-برواية-ورش-عن-نافع/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%d8%a7%d9%84%d9%82%d8%b1%d8%a2%d9%86-%d8%a7%d9%84%d9%83%d8%b1%d9%8a%d9%85-%d9%85%d9%83%d8%aa%d9%88%d8%a8-pdf/%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d8%a7%d9%84%d8%b4%d8%b1%d9%8a%d9%81-pdf/%d9%85%d8%b5%d8%ad%d9%81-%d8%b1%d9%88%d8%a7%d9%8a%d8%a9-%d9%88%d8%b1%d8%b4/",
+    "to": "/category/مصحف-رواية-ورش/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/category/%e0%a4%85%e0%a4%a8%e0%a5%82%e0%a4%a6%e0%a4%bf%e0%a4%a4-%e0%a4%95%e0%a5%81%e0%a4%b0%e0%a4%be%e0%a4%a8-%e0%a4%b9%e0%a4%bf%e0%a4%82%e0%a4%a6%e0%a5%80-%e0%a4%aa%e0%a5%8d%e0%a4%b0%e0%a4%be%e0%a4%aa/",
+    "to": "/category/अन-द-त-क-र-न-ह-द-प-र-प/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/author/admin/",
+    "to": "/blog/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/author/abdullah/",
+    "to": "/blog/",
+    "status": 301,
+    "type": "path"
+  },
+  {
+    "from": "/%d8%a7%d9%84%d9%85%d8%b5%d8%ad%d9%81-%d8%a8%d8%b1%d9%88%d8%a7%d9%8a%d8%a9-%d9%88%d8%b1%d8%b4-%d8%b9%d9%86-%d9%86%d8%a7%d9%81%d8%b9-%d8%b7%d8%a8%d8%b9%d8%a9-%d8%a7%d9%84%d9%85%d8%af%d9%8a%d9%86%d8%a9/",
+    "to": "/مصحف-ورش-عن-نافع-للتحميل-والقراءة/",
+    "status": 301,
+    "type": "path"
   }
 ]

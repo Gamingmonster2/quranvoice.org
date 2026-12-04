@@ -436,3 +436,21 @@ body.is-embedded .breadcrumbs{display:none}
 .prose .article-bio__source{margin:0;font-size:.82rem;color:var(--muted)}
 .prose .article-outro{margin:1.6rem 0 0;padding:14px 18px;border-top:2px solid var(--palette7);color:var(--palette5);font-size:1rem;line-height:1.95}
 
+
+/* 404 page */
+.not-found{position:relative;overflow:hidden;padding:clamp(36px,7vw,80px) clamp(20px,5vw,56px);border:1px solid var(--line);border-radius:var(--radius-lg);background:radial-gradient(1200px 500px at 85% -10%,rgba(64,100,92,.16),transparent 60%),linear-gradient(180deg,#fff,var(--palette9));box-shadow:var(--shadow);text-align:center}
+.not-found__ornament{width:74px;height:74px;margin:0 auto 18px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--palette7);background:var(--palette8);color:var(--brand);font-family:"Amiri",serif;font-size:2.4rem;line-height:1}
+.not-found__eyebrow{margin:0 0 6px;font-size:.82rem;font-weight:800;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+.not-found h1{margin:0 0 12px;font-size:clamp(2rem,5vw,3.4rem)}
+.not-found__lead{max-width:62ch;margin:0 auto 26px;color:var(--palette5);font-size:1.08rem;line-height:2}
+.not-found__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:30px}
+.not-found__btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border:1px solid var(--palette2);border-radius:999px;background:#fff;color:var(--palette2);font-weight:800;transition:background .2s,color .2s,border-color .2s}
+.not-found__btn:hover{background:var(--palette9);text-decoration:none}
+.not-found__btn--primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.not-found__btn--primary:hover{background:var(--palette2);border-color:var(--palette2);color:#fff}
+.not-found__links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:0 auto 22px;padding:0;max-width:760px}
+.not-found__links a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--palette4);font-size:.9rem;font-weight:700}
+.not-found__links a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+.not-found__help{margin:0;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+.not-found__latest{margin-top:var(--gap-lg)}
+@media (max-width:640px){.not-found{padding:28px 18px}.not-found__actions{flex-direction:column}.not-found__btn{width:100%}}

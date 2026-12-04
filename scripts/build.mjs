@@ -41,32 +41,51 @@ fs.mkdirSync(dist, { recursive: true });
 copyDir(path.join(root, 'assets'), path.join(dist, 'assets'));
 copyDir(path.join(root, 'public'), dist);
 
-// Query redirect map for Cloudflare Function
+// Query/path redirect map for Cloudflare Functions
 const byId = {};
 const byPageId = {};
+const byPath = {};
 for (const r of redirects) {
-  if (r.type !== 'query') continue;
-  const m = r.from.match(/^\/?\?p=(.+)$/);
-  if (m) byId[m[1]] = r.to;
-  const m2 = r.from.match(/^\/?\?page_id=(.+)$/);
-  if (m2) byPageId[m2[1]] = r.to;
+  if (r.type === 'query') {
+    const m = r.from.match(/^\/?\?p=(.+)$/);
+    if (m) byId[m[1]] = r.to;
+    const m2 = r.from.match(/^\/?\?page_id=(.+)$/);
+    if (m2) byPageId[m2[1]] = r.to;
+  }
+  if (r.type === 'path' && r.from !== r.to) {
+    try { byPath[decodeURI(r.from)] = r.to; } catch {}
+  }
 }
-const redirectMapJs = `export const redirectMap = ${JSON.stringify({ byId, byPageId })};\n`;
+const redirectMapJs = `export const redirectMap = ${JSON.stringify({ byId, byPageId, path: byPath })};\n`;
 fs.mkdirSync(path.join(root, 'functions', '_lib'), { recursive: true });
 fs.writeFileSync(path.join(root, 'functions', '_lib', 'redirect-map.js'), redirectMapJs, 'utf8');
 
 // Static path redirects (_redirects) - only path type, no query strings
 const pathRedirects = redirects.filter(r => r.type === 'path' && r.from !== r.to);
-const redirectsLines = ['# Generated path redirects', ...pathRedirects.map(r => `${r.from} ${r.to} ${r.status}`)];
+const redirectsLines = ['# Generated path redirects'];
+const seenRedirectFrom = new Set();
+for (const r of pathRedirects) {
+  for (const from of redirectSourceVariants(r.from)) {
+    if (seenRedirectFrom.has(from)) continue;
+    seenRedirectFrom.add(from);
+    redirectsLines.push(`${from} ${r.to} ${r.status}`);
+  }
+}
 fs.writeFileSync(path.join(dist, '_redirects'), redirectsLines.join('\n') + '\n', 'utf8');
 
-// Invoke Pages Functions only on the site root. Cloudflare generates the same rule
-// from functions/index.js, but writing it explicitly protects the shared Workers
-// quota (100,000 requests/day on Free) if another function is added later.
-// Articles, images, CSS, audio and every other static asset stay free/unlimited.
+// Cloudflare Pages matches _redirects literally, so legacy paths that use
+// lowercase percent escapes (%d8%aa...) do not match the uppercased rule form
+// used by Pages' router. Send those specific requests through a middleware
+// function; all other static pages/assets remain outside Functions and keep
+// their unlimited static request handling.
+const legacyRoutePatterns = [...new Set(
+  pathRedirects
+    .filter(r => /%[0-9a-fA-F]{2}/.test(r.from))
+    .map(r => redirectRoutePattern(r.from))
+)];
 fs.writeFileSync(path.join(dist, '_routes.json'), JSON.stringify({
   version: 1,
-  include: ['/', '/api/*'],
+  include: ['/', '/api/*', ...legacyRoutePatterns],
   exclude: []
 }, null, 2) + '\n', 'utf8');
 
@@ -85,6 +104,26 @@ generateRobots();
 generateSitemap();
 
 console.log(`Built ${allPages.length} URLs, posts=${posts.length}, pages=${pages.length}`);
+
+function redirectRoutePattern(from, max = 90) {
+  if (from.length <= max) return from;
+  let cut = max;
+  while (cut > 1 && (from[cut - 1] === '%' || (from[cut - 2] === '%' && /[0-9a-fA-F]/.test(from[cut - 1])))) cut--;
+  return from.slice(0, cut) + '*';
+}
+
+function redirectSourceVariants(from) {
+  const out = new Set([from]);
+  if (/%[0-9a-fA-F]{2}/.test(from)) {
+    out.add(from.replace(/%[0-9a-fA-F]{2}/g, m => m.toUpperCase()));
+    out.add(from.replace(/%[0-9a-fA-F]{2}/g, m => m.toLowerCase()));
+  }
+  try {
+    const decoded = decodeURI(from);
+    if (decoded && decoded !== from) out.add(decoded);
+  } catch {}
+  return [...out];
+}
 
 function generateContentPage(item, kind) {
   const enh = kind === 'post' ? (enhancements[String(item.id)] || null) : null;
@@ -402,8 +441,36 @@ function catSlug(c){
 function decodeURIComponentSafe(s){ try { return decodeURIComponent(String(s).replace(/\+/g,'%2B')); } catch { return String(s); } }
 
 function generate404() {
-  const content = `<section class="article"><h1>الصفحة غير موجودة</h1><p>عذراً، الصفحة المطلوبة غير موجودة. يمكنك العودة إلى <a href="/">الرئيسية</a> أو تصفح <a href="/blog/">المدونة</a>.</p></section>`;
-  const html = render({ title: `404 | ${siteName}`, description: 'الصفحة غير موجودة', canonical: siteUrl + '/404/', ogType: 'website', content, jsonLd: {'@context':'https://schema.org','@type':'WebPage',name:'404'} });
+  const latest = posts.slice(0, 3).map(card).join('\n');
+  const content = `<section class="not-found" aria-labelledby="not-found-title">
+    <div class="not-found__ornament" aria-hidden="true">۞</div>
+    <p class="not-found__eyebrow">خطأ 404</p>
+    <h1 id="not-found-title">لم نجد هذه الصفحة</h1>
+    <p class="not-found__lead">قد يكون الرابط قديمًا أو تغيّر مساره. لا بأس، يمكنك متابعة التصفح من هنا، أو مراسلتنا إن وصلت من رابط لا يعمل.</p>
+    <div class="not-found__actions">
+      <a class="not-found__btn not-found__btn--primary" href="/">العودة للرئيسية</a>
+      <a class="not-found__btn" href="/blog/">تصفح المقالات</a>
+      <a class="not-found__btn" href="/quran/">القرآن الكريم</a>
+    </div>
+    <nav class="not-found__links" aria-label="روابط سريعة">
+      <a href="/أسماء-الله-الحسنى/">أسماء الله الحسنى</a>
+      <a href="/قراء-القران-الكريم/">قراء القرآن</a>
+      <a href="/المدونه/">المدونة</a>
+      <a href="/من-نحن/">من نحن</a>
+      <a href="/#site-contact">اكتب لنا رسالة</a>
+    </nav>
+    <p class="not-found__help">هل وصلت من رابط قديم؟ <a href="/#site-contact">أخبرنا بالرابط</a> وسنعمل على إعادته أو توجيهه إلى المحتوى المناسب.</p>
+  </section>
+  ${latest ? `<section class="not-found__latest"><div class="section-title"><h2>أحدث ما أضفناه</h2><a href="/blog/">كل المقالات</a></div><div class="grid">${latest}</div></section>` : ''}`;
+  const html = render({
+    title: `404 | ${siteName}`,
+    description: 'الصفحة غير موجودة - يمكنك العودة للرئيسية أو تصفح المقالات أو مراسلتنا.',
+    canonical: siteUrl + '/404/',
+    ogType: 'website',
+    content,
+    extraHead: '<meta name="robots" content="noindex,follow">',
+    jsonLd: {'@context':'https://schema.org','@type':'WebPage',name:'404'}
+  });
   fs.writeFileSync(path.join(dist, '404.html'), html, 'utf8');
 }
 
@@ -459,7 +526,7 @@ function paginate(current, total, href) {
   return out;
 }
 
-function render({ title, description, canonical, ogType, content, jsonLd }) {
+function render({ title, description, canonical, ogType, content, jsonLd, extraHead = '' }) {
   return template
     .replaceAll('{{TITLE}}', esc(title))
     .replaceAll('{{DESCRIPTION}}', esc(description))
@@ -468,7 +535,7 @@ function render({ title, description, canonical, ogType, content, jsonLd }) {
     .replaceAll('{{SITE_NAME}}', esc(siteName))
     .replaceAll('{{OG_IMAGE}}', '')
     .replaceAll('{{TW_IMAGE}}', '')
-    .replaceAll('{{EXTRA_HEAD}}', '')
+    .replaceAll('{{EXTRA_HEAD}}', extraHead)
     .replaceAll('{{JSON_LD}}', JSON.stringify(jsonLd).replace(/</g,'\\u003c'))
     .replaceAll('{{CONTENT}}', content)
     .replaceAll('{{YEAR}}', String(new Date().getFullYear()));
