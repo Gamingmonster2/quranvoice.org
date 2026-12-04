@@ -78,11 +78,21 @@ fs.writeFileSync(path.join(dist, '_redirects'), redirectsLines.join('\n') + '\n'
 // used by Pages' router. Send those specific requests through a middleware
 // function; all other static pages/assets remain outside Functions and keep
 // their unlimited static request handling.
-const legacyRoutePatterns = [...new Set(
-  pathRedirects
+const legacyArchivePrefixes = ['/tag/*', '/author/*', '/page/*', '/المدونه/page/*'];
+const legacyArchivePatterns = legacyArchivePrefixes.flatMap(pattern => {
+  const encoded = encodeURI(pattern).replace(/%[0-9A-F]{2}/g, m => m.toLowerCase());
+  return [...new Set([
+    pattern,
+    encoded,
+    encoded.replace(/%[0-9a-f]{2}/g, m => m.toUpperCase()),
+  ])];
+});
+const legacyRoutePatterns = [...new Set([
+  ...pathRedirects
     .filter(r => /%[0-9a-fA-F]{2}/.test(r.from))
-    .map(r => redirectRoutePattern(r.from))
-)];
+    .map(r => redirectRoutePattern(r.from)),
+  ...legacyArchivePatterns,
+])];
 fs.writeFileSync(path.join(dist, '_routes.json'), JSON.stringify({
   version: 1,
   include: ['/', '/api/*', ...legacyRoutePatterns],
